@@ -1,0 +1,300 @@
+<ion-content>
+  <ion-loading trigger="loadding" isOpen="true" message="Loading..." duration="1000" spinner="circular" showBackdrop="true" translucent="false" ></ion-loading>
+
+
+  <div class="header" [ngStyle]="{'height': platformtype=='iphone' ? '12%':'7%' }"   >
+    <div class="toolbar"  [ngStyle]="{'margin-top':platformtype=='iphone' ? '12%' :'' }">
+      <div class="greeting" *ngIf="category">
+        <span><ion-icon name="chevron-back-outline" (click)="prev()"></ion-icon> &nbsp;
+          Select New Quote
+        </span>
+      </div>
+      <div class="greeting" *ngIf="activhealth2 ">
+        <span><ion-icon name="chevron-back-outline" (click)="category=true;activhealth2=false;"></ion-icon> &nbsp;
+          Activ Health
+        </span>
+      </div>
+      <div class="greeting" *ngIf="activone">
+        <span><ion-icon name="chevron-back-outline" (click)="category=true;activone=false;"></ion-icon> &nbsp;
+          Activ One
+        </span>
+      </div>
+      <div class="greeting" *ngIf="activhealthfresh">
+        <span><ion-icon name="chevron-back-outline" (click)="activhealthfresh=false;activhealth2=true"></ion-icon>
+          &nbsp;
+          Activ Health Fresh
+        </span>
+      </div>
+      <!-- <div class="greeting" *ngIf="activhealthport">
+        <span><ion-icon name="chevron-back-outline" (click)="activhealthport=false;activhealth2=true;"></ion-icon>
+          &nbsp;
+          Activ Health Port
+        </span>
+      </div> -->
+      <div class="greeting" *ngIf="activonefresh">
+        <span><ion-icon name="chevron-back-outline" (click)="activonefresh=false;activone=true;"></ion-icon> &nbsp;
+          Activ One Fresh
+        </span>
+      </div>
+      <!-- <div class="greeting" *ngIf="activoneport">
+        <span><ion-icon name="chevron-back-outline" (click)="activoneport=false;activone=true;"></ion-icon> &nbsp;
+          Activ One Port
+        </span>
+      </div> -->
+      <div class="greeting" *ngIf="groups">
+        <span><ion-icon name="chevron-back-outline" (click)="category=true;groups=false"></ion-icon> &nbsp;
+          Groups
+        </span>
+      </div>
+
+
+    </div>
+  </div>
+
+  <br>
+  <div class="heading1" *ngIf="(freshport || category)">
+    <span>Select product Category </span>
+  </div>
+
+  <div class="selectcard" *ngIf="category" (click)="activhealth2=true;category=false;freshport=true;">
+    <div>
+      <p class="titlecard">Category Name</p>
+      <p class="productname">Activ Health </p>
+    </div>
+    <div class="explorenav">
+      <button class="explorebutton" (click)="activhealth2=true;category=false;freshport=true;">Explore &nbsp; <span
+          style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="selectcard" *ngIf="category" (click)="activone=true;category=false;freshport=true;">
+    <div>
+      <p class="titlecard">Category Name</p>
+      <p class="productname">Activ One </p>
+    </div>
+    <div class="explorenav">
+      <button class="explorebutton" (click)="activone=true;category=false;freshport=true;">Explore &nbsp; <span
+          style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="selectcard" *ngIf="category" (click)="groups=true;category=false;">
+    <div>
+      <p class="titlecard">Category Name</p>
+      <p class="productname">Groups </p>
+    </div>
+    <div class="explorenav">
+      <button class="explorebutton" (click)="groups=true;category=false;">Explore &nbsp; <span
+          style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Groups -->
+
+  <div class="groups">
+
+  <div class="selectfreshgroups" *ngIf="groups">
+    <div class="freshdiv" (click)="selectUCO()">
+      <p class="productname">UCO </p>
+    </div>
+  </div>
+
+  <div class="selectfreshgroups" *ngIf="groups">
+    <div class="freshdiv" (click)="selectPFB()">
+      <p class="productname">PSB </p>
+    </div>
+  </div>
+
+  <div class="selectfreshgroups" *ngIf="groups">
+    <div class="freshdiv" (click)="selectHFL()">
+      <p class="productname">ABHFL </p>
+    </div>
+  </div>
+
+  <!-- <div class="selectfreshgroups" *ngIf="groups">
+    <div class="freshdiv" (click)="selectAxis()">
+      <p class="productname">Axis </p>
+    </div>
+  </div> -->
+
+
+</div>
+
+  <!-- freshport -->
+
+  <div *ngIf="freshport">
+
+    <div class="selectfresh" *ngIf="activhealth2">
+      <div class="freshdiv" (click)="activhealthfresh=true;activhealth2=false;removePort()">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Fresh </p>
+        <p class="viewplanbutton" (click)="activhealthfresh=true;activhealth2=false; removePort()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></p>
+      </div>
+      <!-- <div class="freshdiv" (click)="activhealthport=true;activhealth2=false;selectPort()">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Port </p>
+        <button class="viewplanbutton" (click)="activhealthport=true;activhealth2=false; selectPort()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div> -->
+    </div>
+
+    <div class="selectfresh" *ngIf="activone">
+      <div class="freshdiv" (click)="activonefresh=true;activone=false;removePort()">
+        <p class="productname">Activ One</p>
+        <p class="productname">Fresh </p>
+        <button class="viewplanbutton" (click)="activonefresh=true;activone=false;removePort()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <!-- <div class="freshdiv" (click)="activoneport=true;activone=false;selectPort()">
+        <p class="productname">Activ one</p>
+        <p class="productname">Port </p>
+        <button class="viewplanbutton" (click)="activoneport=true;activone=false;selectPort()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div> -->
+    </div>
+  </div>
+
+  <!-- Activ Health -->
+
+  <div *ngIf="(activhealthfresh ||  activhealthport  )">
+
+    <div class="heading1">
+      <span>Activ Health </span>
+    </div>
+
+    <div class="selectfresh">
+      <div class="freshdiv" (click)="next();selectPlatinumEnhanced();removePlus()">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Enhanced </p>
+        <button class="viewplanbutton" (click)="next();selectPlatinumEnhanced();removePlus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <div class="freshdiv" (click)="next();selectPlatinumEssential();removePlus()">
+        <p class="productname">Activ Health</p>
+        <p class="productname" (click)="next();selectPlatinumEssential();removePlus()">Essential </p>
+        <button class="viewplanbutton" >View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+    </div>
+
+    <!-- <div class="selectfresh">
+      <div class="freshdiv" (click)="next();selectPlatinumPremiere();removePlus()">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Premiere </p>
+        <button class="viewplanbutton" (click)="next();selectPlatinumPremiere();removePlus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <div class="freshdiv">
+      </div>
+    </div> -->
+
+    <div class="heading1">
+      <span>Activ Health+ </span>
+    </div>
+
+    <div class="selectfresh">
+      <div class="freshdiv" (click)="next();selectPlatinumEnhanced();selectPlus()">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Enhanced </p>
+        <button class="viewplanbutton" (click)="next();selectPlatinumEnhanced();selectPlus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <div class="freshdiv">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Essential </p>
+        <button class="viewplanbutton" (click)="next();selectPlatinumEssential();selectPlus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+    </div>
+
+    <!-- <div class="selectfresh">
+      <div class="freshdiv" (click)="next();selectPlatinumPremiere();selectPlus()">
+        <p class="productname">Activ Health</p>
+        <p class="productname">Premiere </p>
+        <button class="viewplanbutton" (click)="next();selectPlatinumPremiere();selectPlus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <div class="freshdiv">
+      </div>
+    </div> -->
+
+  </div>
+
+  <!-- Activ one -->
+
+  <div *ngIf="(activonefresh || activoneport)">
+
+    <div class="selectfresh">
+      <div class="freshdiv" (click)="selectActivOneMax()">
+        <p class="productname">Activ One</p>
+        <p class="productname">Max </p>
+        <button class="viewplanbutton" (click)="selectActivOneMax()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <div class="freshdiv" (click)="selectActivOneMaxplus()">
+        <p class="productname">Activ One</p>
+        <p class="productname">Max+ </p>
+        <button class="viewplanbutton" (click)="selectActivOneMaxplus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+
+    </div>
+
+   <div class="selectfresh">
+      <div class="freshdiv" (click)="selectActivOneVip()">
+        <p class="productname">Activ One</p>
+        <p class="productname">VIP </p>
+        <button class="viewplanbutton" (click)="selectActivOneVip()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <div class="freshdiv" (click)="selectActivOneVipPlus()">
+        <p class="productname">Activ One</p>
+        <p class="productname">VIP+ </p>
+        <button class="viewplanbutton" (click)="selectActivOneVipPlus()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+
+    </div> 
+
+    <div class="selectfresh">
+      <div class="freshdiv" (click)="selectActivOneVytl()">
+        <p class="productname">Activ One</p>
+        <p class="productname">Vytl </p>
+        <button class="viewplanbutton" (click)="selectActivOneVytl()">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+      <!-- <div class="freshdiv" >
+        <p class="productname"></p>
+        <p class="productname"></p>
+        <button class="viewplanbutton" > &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div> -->
+
+    </div> 
+
+
+
+
+    <!-- <div class="selectfresh">
+      <div class="freshdiv" (click)="selectActivOneVytl()">
+        <p class="productname">Activ One</p>
+        <p class="productname" (click)="selectActivOneVytl()">Vytl+ </p>
+        <button class="viewplanbutton">View Plans &nbsp; <span
+            style='font-size:20px;color: rgb(206, 29, 29);'>&#8594;</span></button>
+      </div>
+    </div> -->
+  </div>
+
+  <ng-template #customLoadingTemplate>
+  </ng-template>
+  <ngx-loading
+  [show]="loading"
+  [config]="{ backdropBorderRadius: '3px' }"
+  [template]="customLoadingTemplate"
+></ngx-loading>
+
+</ion-content>

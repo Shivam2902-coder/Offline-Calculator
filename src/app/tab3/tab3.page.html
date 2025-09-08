@@ -1,0 +1,42 @@
+
+
+<ion-content [fullscreen]="true" >
+<br>
+<br>
+<!-- <button class="backinmenu"> Back</button> -->
+    <div class="avatarlarge">
+       <img  src="assets/images/largeavatar.png">
+    </div>
+    <br>
+    <br>
+    <div class="row3">
+        <span> Personal Information</span>
+        <br>
+        <br>
+        <div class="redline">
+        </div>
+    </div>
+    <br>
+    <!--  -->
+<div class="row2">
+    <span style="width: 25%;"> Name :&nbsp;&nbsp;&nbsp;&nbsp; </span><span style="width: 75%;">{{name}}</span>
+</div>
+<div class="row2">
+
+    <span style="width: 25%;"> Mobile :&nbsp;&nbsp;&nbsp;&nbsp; </span><span style="width: 75%;">{{mobile}}</span>
+</div>
+<div class="row2">
+    <span style="width: 25%;"> IMDCODE : &nbsp;</span><span style="width: 75%;"> {{imdcode}}</span>
+</div>
+<div class="row2">
+    <span style="width: 25%;">Email :&nbsp;&nbsp;&nbsp;&nbsp;</span> <span style="width: 75%;"> {{email}}</span>
+</div>
+
+
+<!-- <p style="color: red;text-align: center;margin-top: 25vh;">{{appversion}}</p><br> -->
+
+</ion-content>
+<ion-footer>
+
+    <button class="logout"  (click)="logout()" >Log Out</button>
+</ion-footer>

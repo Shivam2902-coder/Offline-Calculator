@@ -1,0 +1,111 @@
+ {
+    "id": "1715004487227",
+    "name": "asdfd adsfd",
+    "email": "",
+    "pincode": "413512",
+    "address": "",
+    "plan": "Activ One Max",
+    "policytype": "Multi Individual",
+    "tenure": "1 Year",
+    "date": "06-04-2024",
+    "memberstring": "Self , Spouse , Motherinlaw , sister , soninlaw, 2 kids",
+    "sum":"1000000",
+    "covers": [
+      {
+        "id": 3,
+        "name": "Chronic Care Restriction",
+        "selected": true,
+        "img": "assets/images/personal-accident-cover.png",
+        "premium": "598.66",
+        "iterate": false
+      },
+      {
+        "id": 4,
+        "name": "Reduction In Specific Diesease Waiting Period ",
+        "selected": true,
+        "img": "assets/images/personal-accident-cover.png",
+        "premium": "759.08",
+        "iterate": false
+      },
+      {
+        "id": 5,
+        "name": "Reduction In PED Waiting Period",
+        "selected": true,
+        "img": "assets/images/personal-accident-cover.png",
+        "premium": "323.28",
+        "iterate": false
+      },
+      {
+        "id": 6,
+        "name": "Cancer Hospitalization Booster",
+        "selected": true,
+        "img": "assets/images/critical-illness-cover.png",
+        "premium": "117.46",
+        "iterate": false
+      },
+      {
+        "id": 7,
+        "name": "Compassionate Visit",
+        "selected": true,
+        "img": "assets/images/international_coverage.png",
+        "premium": "125.92",
+        "iterate": false
+      },
+      {
+        "id": 8,
+        "name": "Annual Screening Pkg for Cancer Patients",
+        "selected": true,
+        "img": "assets/images/super-credit.png",
+        "premium": "87.17",
+        "iterate": false
+      },
+      {
+        "id": 9,
+        "name": "Critical Illness Cover",
+        "selected": true,
+        "img": "assets/images/accident_cover.png",
+        "premium": "68.28",
+        "iterate": false
+      },
+      {
+        "id": 10,
+        "name": "Personal Accident Cover",
+        "selected": true,
+        "img": "assets/images/future_secure.png",
+        "premium": "58.82",
+        "iterate": false
+      },
+      {
+        "id": 12,
+        "name": "Second Medical Opinion for listed Major Illness",
+        "selected": true,
+        "img": "assets/images/cancer_hospital_booster.png",
+        "premium": "72.90",
+        "iterate": false
+      },
+      {
+        "id": 14,
+        "name": "Durable equipment cover",
+        "selected": true,
+        "img": "assets/images/cancer_hospital_booster.png",
+        "premium": "451.82",
+        "iterate": false
+      },
+      {
+        "id": 15,
+        "name": "Vaccine Cover",
+        "selected": true,
+        "img": "assets/images/vaccine_cover.png",
+        "premium": "738.00",
+        "iterate": true
+      }
+    ],
+    "premium": 53674,
+    "gst": 9661,
+    "finalpremium": 63335,
+    "mobile": "9898989898",
+    "mail": "",
+    "agentname": "KasturiVenkataSatya Subhash",
+    "agentmobile": "+919986314825",
+    "agentid": "HI395566"
+  }

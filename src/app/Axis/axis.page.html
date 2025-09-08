@@ -1,0 +1,263 @@
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<ng-template #customLoadingTemplate>
+  <div class="custom-class">
+  </div>
+</ng-template>
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"
+  [template]="customLoadingTemplate"></ngx-loading>
+
+
+<ion-content [fullscreen]="true">
+
+  <div *ngIf="!pdf">
+
+    <br>
+    <br>
+    <div class="backbtngroup">
+      <button class="backbtn" (click)="back()">
+        < Back</button>
+    </div>
+
+
+    <!-- <div class="space1"></div> -->
+
+    <form [formGroup]="formcal">
+
+      <div class="item">
+        <p>DOB</p>
+        <input type="date" formControlName="age" (focusout)="setAge();getPremium()" >
+      </div>
+
+
+      <div class="item" *ngIf="true">
+        <p>Age</p> <p>{{age}}</p>
+      </div>
+
+      <div class="item" *ngIf="ageError">  
+        <p class="notesw"> Age should be 18 to 70.</p>
+  </div> 
+  
+      
+
+      <div class="item">
+        <p>Loan Amount</p>
+        <input type="number" placeholder="Enter Loan Amount." (keypress)="getPremium()" (focusout)="getPremium()"
+          formControlName="loanAmount">
+
+      </div>
+
+
+      <div class="item">
+        <p>Tenure</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="tenure">
+          <ion-select-option [value]="1">1 Year</ion-select-option>
+          <ion-select-option [value]="2">2 Year</ion-select-option>
+          <ion-select-option [value]="3">3 Year</ion-select-option>
+          <ion-select-option [value]="4">4 Year</ion-select-option>
+          <ion-select-option [value]="5">5 Year</ion-select-option>
+          <ion-select-option [value]="6">6 Year</ion-select-option>
+          <ion-select-option [value]="7">7 Year</ion-select-option>
+
+        </ion-select>
+      </div>
+
+      <div class="item">
+        <p>Tractor Type</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="setPa()" formControlName="type">
+          <ion-select-option [value]="1">New</ion-select-option>
+          <ion-select-option [value]="2">Used</ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="item">
+        <p>Personal Accident</p>
+        <input type="number" class="light"  
+          formControlName="pa">
+
+      </div>
+
+      <div class="item">
+        <p>Plan</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="plan">
+          <ion-select-option [value]="75000">75000</ion-select-option>
+          <ion-select-option [value]="50000">50000</ion-select-option>
+          <ion-select-option [value]="35000">35000</ion-select-option>
+          <ion-select-option [value]="20000">20000</ion-select-option>
+
+        </ion-select>
+      </div>
+
+      <div class="item">
+        <p>EMI</p>
+        <input type="number" readonly   class="light"
+          formControlName="emi">
+
+      </div>
+
+      <div class="item">
+        <p>Hospital Cash</p>
+        <input type="number"  readonly  class="light"
+          formControlName="hc">
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <div class="pdf" *ngIf="pdf">
+
+    <button class="backbtn" (click)="pdf=false">
+      < Back</button>
+
+    <div id="PrintInvoice" class="printInvoice">
+
+      <div class="box" style="margin-top: 5vh;">
+        <div class="logo">
+          <img class="logocompany" src="assets/images/logo2.png">
+          <div class="sellerdetail">
+            <!-- <p class="text">{{quote.agentname}}</p>
+            <p class="text">{{quote.agentmobile}}</p> -->
+          </div>
+        </div>
+      </div>
+
+      <br>
+      <p class="text">Date &nbsp;{{quote.date}}</p>
+
+      <div>
+        <div class="title">
+          <p class="text">Proposer Details </p>
+        </div>
+
+
+        <p class="text">Name &nbsp;{{quote.name}}</p>
+        <p class="text">Mobile &nbsp;{{quote.mobile}}</p>
+        <p *ngIf="quote.email" class="text">Email &nbsp;{{quote.email}}</p>
+        <p class="text">Pincode &nbsp;{{quote.pincode}}</p>
+
+        <p *ngIf="quote.address!=='' " class="text">Address &nbsp;{{quote.address}}</p>
+      </div>
+
+      <div>
+        <div class="title">
+          <p class="text">Quote Details</p>
+        </div>
+      </div>
+
+      <div class="tablerow">
+        <div>
+          <p class="text">Group</p>
+        </div>
+        <div>
+          <p class="text" style="height: fit-content;">{{quote.plan}}</p>
+        </div>
+      </div>
+
+
+      <div class="tablerow">
+        <div>
+          <p class="text">EMI</p>
+        </div>
+        <div>
+          <p class="text" style="height: fit-content;">{{quote.emivalue}}</p>
+        </div>
+      </div>
+
+      <div class="tablerow">
+        <div>
+          <p class="text">Personal Accident</p>
+        </div>
+        <div>
+          <p class="text" style="height: fit-content;">{{quote.pavalue}}</p>
+        </div>
+      </div>
+
+      <div class="tablerow">
+        <div>
+          <p class="text">Hospital Cash</p>
+        </div>
+        <div>
+          <p class="text" style="height: fit-content;">{{quote.hcvalue}}</p>
+        </div>
+      </div>
+
+      <br>
+
+      <div class="tablerow">
+        <div>
+          <p class="text">Total Premium</p>
+        </div>
+        <div>
+          <p class="text" style="height: fit-content;">{{quote.finalpremium}}</p>
+        </div>
+      </div>
+
+
+      <div class="space4"></div>
+
+    </div>
+
+    <div class="backrow" *ngIf="!isloading">
+      <button class="backbutton" (click)="share()">Share </button>&nbsp;
+    </div>
+    <div class="backrow" *ngIf="isloading">
+      <button class="backbutton" (click)="share()"> <ion-spinner name="lines-sharp-small"
+          color="light"></ion-spinner></button>&nbsp;
+    </div>
+
+    <div class="sharerow">
+      <button class="proceed" id="load6" (click)="home()">Back To Home</button>
+    </div>
+
+  </div>
+
+</ion-content>
+
+<ion-footer *ngIf="!pdf">
+
+  <div class="footerbase">
+    <div class="nextdiv">
+      <div>
+        <p class="cover" *ngIf="totalPremium>1" (click)="showcovers=!showcovers"></p>
+      </div>
+      <button (click)="pdf=true;next()" *ngIf="totalPremium>1" class="next">Next</button>
+    </div>
+
+
+    <div class="footeritem">
+      <P>Total Premium</P>
+      <p>{{totalPremium}}/-</p>
+    </div>
+  </div>
+<br>
+
+  <div *ngIf="showcovers" class="covers">
+    <div class="detail">
+      <p>EMI</p>
+      <p>{{emivalue}}</p>
+    </div>
+    <div class="detail">
+      <p>Personal Accident</p>
+      <p>{{pavalue}}</p>
+    </div>
+    <div class="detail">
+      <p>Hospital Cash</p>
+      <p>{{hcvalue}}</p>
+    </div>
+  </div>
+
+
+  <div class="morediv">
+    <p class="cover" *ngIf="totalPremium>1 && !showcovers" (click)="showcovers=!showcovers">View More </p>
+    <p class="cover" *ngIf="totalPremium>1 && showcovers" (click)="showcovers=!showcovers">View Less</p>
+
+  </div>
+
+  <!-- pdfpage -->
+
+
+
+</ion-footer>

@@ -1,0 +1,13 @@
+vars:
+  BUNDLE_ID:
+    default: com.adityabirla.onthego
+ 
+platforms:
+  ios:
+    targets:
+      App:
+        bundleId: $BUNDLE_ID
+
+        entitlements:
+          - com.apple.developer.associated-domains: ["applinks:mtpre.adityabirlahealth.com"]
+  

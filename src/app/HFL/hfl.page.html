@@ -1,0 +1,612 @@
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<ng-template #customLoadingTemplate>
+  <div class="custom-class">
+  </div>
+</ng-template>
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"
+  [template]="customLoadingTemplate"></ngx-loading>
+
+
+<ion-content [fullscreen]="true">
+
+  <div *ngIf="!pdf">
+
+    <br>
+    <br>
+    <div class="backbtngroup">
+      <button class="backbtn" (click)="back()">
+        < Back</button>
+    </div>
+
+
+    <form [formGroup]="formcal">
+
+
+      <p class="applicant">Applicant</p>
+
+      <div class="item">
+        <p>Loan Amount</p>
+        <input type="number" placeholder="Enter Loan Amount." (keypress)="getPremium()" (focusout)="getPremium()"
+          formControlName="loanAmount">
+
+      </div>
+
+
+      <div class="item">
+        <p>Tenure</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="tenure">
+          <ion-select-option [value]="5">5 Year</ion-select-option>
+          <ion-select-option [value]="6">6 Year</ion-select-option>
+          <ion-select-option [value]="7">7 Year</ion-select-option>
+          <ion-select-option [value]="8">8 Year</ion-select-option>
+          <ion-select-option [value]="9">9 Year</ion-select-option>
+          <ion-select-option [value]="10">10 Year</ion-select-option>
+          <ion-select-option [value]="11">11 Year</ion-select-option>
+          <ion-select-option [value]="12">12 Year</ion-select-option>
+          <ion-select-option [value]="13">13 Year</ion-select-option>
+          <ion-select-option [value]="14">14 Year</ion-select-option>
+          <ion-select-option [value]="15">15 Year</ion-select-option>
+          <ion-select-option [value]="16">16 Year</ion-select-option>
+          <ion-select-option [value]="17">17 Year</ion-select-option>
+          <ion-select-option [value]="18">18 Year</ion-select-option>
+          <ion-select-option [value]="19">19 Year</ion-select-option>
+          <ion-select-option [value]="20">20 Year</ion-select-option>
+          <ion-select-option [value]="21">21 Year</ion-select-option>
+          <ion-select-option [value]="22">22 Year</ion-select-option>
+          <ion-select-option [value]="23">23 Year</ion-select-option>
+          <ion-select-option [value]="24">24 Year</ion-select-option>
+          <ion-select-option [value]="25">25 Year</ion-select-option>
+          <ion-select-option [value]="26">26 Year</ion-select-option>
+          <ion-select-option [value]="27">27 Year</ion-select-option>
+          <ion-select-option [value]="28">28 Year</ion-select-option>
+          <ion-select-option [value]="29">29 Year</ion-select-option>
+          <ion-select-option [value]="30">30 Year</ion-select-option>
+
+
+
+        </ion-select>
+      </div>
+
+
+
+      <div class="item">
+        <p>DOB </p>
+        <input type="date" formControlName="age" (focusout)="setAge();getPremium()" >
+      </div>
+
+
+      <div class="item" *ngIf="true">
+        <p>AgeGroup </p> <p>{{ageGroupSpan}}</p>
+         
+      
+      </div>
+
+      <div class="item" *ngIf="ageGroupError && formcal.get('age').dirty">  
+        <p class="notesw">Age group should be 18 to 60.</p>
+  </div> 
+
+
+
+
+      <div class="item">
+        <p>GPA SI</p>
+        <input class="itemdisab" type="number" readonly placeholder="Enter GPA SI" (keypress)="getPremium()" formControlName="pASI">
+
+      </div>
+
+      <div class="item">
+        <p>GHC</p>
+
+        <div class="radiobuttons">
+          <ion-checkbox (click)="checkGHC()"></ion-checkbox>
+        </div>
+      </div>
+
+      <div class="item" *ngIf="formcal.value.gHC">
+        <p>GHC SI</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="gHCSI">
+          <ion-select-option [value]="3000">3000</ion-select-option>
+          <ion-select-option [value]="5000">5000</ion-select-option>
+          <ion-select-option [value]="7000">7000</ion-select-option>
+          <ion-select-option [value]="10000">10000</ion-select-option>
+        </ion-select>
+
+      </div>
+
+
+      <div class="item">
+        <p>EMI Protect</p>
+
+        <div class="radiobuttons">
+          <ion-checkbox (click)="checkPB()"></ion-checkbox>
+        </div>
+      </div>
+
+      <div class="item" *ngIf="formcal.value.protectBenifit">
+        <p>EMI Protect SI</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="pBSI">
+          <ion-select-option [value]="20000">20000</ion-select-option>
+          <ion-select-option [value]="50000">50000</ion-select-option>
+          <ion-select-option [value]="100000">100000</ion-select-option>
+        </ion-select>
+
+      </div>
+
+      <div class="item" *ngIf="formcal.value.protectBenifit">
+        <p>EMI Protect Benifit Tenure</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="pBTenure">
+          <ion-select-option [value]="3">3 Year</ion-select-option>
+          <ion-select-option [value]="5">5 Year</ion-select-option>
+        </ion-select>
+
+      </div>
+
+
+      <div class="item" *ngIf="showsw">
+        <p>GCI</p>
+        <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="sWType">
+          <ion-select-option [value]="1">GCI -11 with Survival Waiver</ion-select-option>
+          <ion-select-option [value]="2">GCI -15 with Survival Waiver</ion-select-option>
+          <ion-select-option [value]="3">GCI -25 with Survival Waiver</ion-select-option>
+          <ion-select-option [value]="4">GCI -36 with Survival Waiver</ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="item">
+      <p>GCI SI</p>
+      <input type="number" placeholder="Enter SW SI"  (focusout)="getPremium()" formControlName="sWSI">
+    </div>
+
+       <div class="item" *ngIf="!showsw">  
+          <p class="notesw">PPMC needs to be done for applicant.</p>
+    </div> 
+
+    <div class="item" *ngIf="swError">  
+      <p class="notesw"> GCI SI should greater than 65% of loan amount.</p>
+</div> 
+
+
+
+      <p class="co-applicant" (click)="coshow=!coshow">Co-Applicant </p>
+      <div *ngIf="!coshow" (click)="coshow=!coshow" class="clickhere">
+        <span>show more </span>
+      </div>
+
+
+      <!-- co-aplicant -->
+
+      <div *ngIf="coshow">
+
+        <div class="item">
+          <p>Loan Amount</p>
+          <input type="number" placeholder="Enter Loan Amount." (keypress)="getPremium()" (focusout)="getPremium()"
+            formControlName="loanAmountCo">
+
+        </div>
+
+
+        <div class="item">
+          <p>Tenure</p>
+          <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="tenureCo">
+            <ion-select-option [value]="5">5 Year</ion-select-option>
+            <ion-select-option [value]="6">6 Year</ion-select-option>
+            <ion-select-option [value]="7">7 Year</ion-select-option>
+            <ion-select-option [value]="8">8 Year</ion-select-option>
+            <ion-select-option [value]="9">9 Year</ion-select-option>
+            <ion-select-option [value]="10">10 Year</ion-select-option>
+            <ion-select-option [value]="11">11 Year</ion-select-option>
+            <ion-select-option [value]="12">12 Year</ion-select-option>
+            <ion-select-option [value]="13">13 Year</ion-select-option>
+            <ion-select-option [value]="14">14 Year</ion-select-option>
+            <ion-select-option [value]="15">15 Year</ion-select-option>
+            <ion-select-option [value]="16">16 Year</ion-select-option>
+            <ion-select-option [value]="17">17 Year</ion-select-option>
+            <ion-select-option [value]="18">18 Year</ion-select-option>
+            <ion-select-option [value]="19">19 Year</ion-select-option>
+            <ion-select-option [value]="20">20 Year</ion-select-option>
+            <ion-select-option [value]="21">21 Year</ion-select-option>
+            <ion-select-option [value]="22">22 Year</ion-select-option>
+            <ion-select-option [value]="23">23 Year</ion-select-option>
+            <ion-select-option [value]="24">24 Year</ion-select-option>
+            <ion-select-option [value]="25">25 Year</ion-select-option>
+            <ion-select-option [value]="26">26 Year</ion-select-option>
+            <ion-select-option [value]="27">27 Year</ion-select-option>
+            <ion-select-option [value]="28">28 Year</ion-select-option>
+            <ion-select-option [value]="29">29 Year</ion-select-option>
+            <ion-select-option [value]="30">30 Year</ion-select-option>
+
+          </ion-select>
+        </div>
+
+
+        <div class="item">
+          <p>DOB</p>
+          <input type="date" formControlName="ageCo" (focusout)="setAgeCo();getPremium()" >
+        </div>
+  
+  
+        <div class="item" *ngIf="true">
+          <p>AgeGroup </p> <p>{{ageGroupSpanCo}}</p>
+           
+        
+        </div>
+        <div class="item" *ngIf="ageGroupCoError && formcal.get('ageCo').dirty">  
+          <p class="notesw">Age group should be 18 to 60.</p>
+    </div> 
+  
+
+  
+  
+        <div class="item">
+          <p>GPA SI</p>
+          <input placeholder="Enter GPA SI" readonly (keypress)="getPremium()" formControlName="pASICo">
+
+        </div>
+
+
+
+        <div class="item">
+          <p>GHC</p>
+
+          <div class="radiobuttons">
+            <ion-checkbox (click)="checkGHCCo();getPremium()"></ion-checkbox>
+          </div>
+        </div>
+
+        <div class="item" *ngIf="formcal.value.gHCCo">
+          <p>GHC SI</p>
+          <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="gHCSICo">
+            <ion-select-option [value]="3000">3000</ion-select-option>
+          </ion-select>
+
+        </div>    
+
+        <div class="item">
+          <p>EMI Protect </p>
+
+          <div class="radiobuttons">
+            <ion-checkbox (click)="checkPBCo();getPremium()"></ion-checkbox>
+          </div>
+        </div>
+
+        <div class="item" *ngIf="formcal.value.protectBenifitCo">
+          <p>EMI Protect SI</p>
+          <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="pBSICo">
+            <ion-select-option [value]="20000">20000</ion-select-option>
+            <ion-select-option [value]="50000">50000</ion-select-option>
+            <ion-select-option [value]="100000">100000</ion-select-option>
+          </ion-select>
+
+        </div>
+        <div class="item" *ngIf="formcal.value.protectBenifitCo">
+          <p>EMI Protect Tenure</p>
+          <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="pBTenureCo">
+            <ion-select-option [value]="3">3 Year</ion-select-option>
+            <ion-select-option [value]="5">5 Year</ion-select-option>
+          </ion-select>
+
+        </div>
+
+        <div class="item" *ngIf="showswco">
+          <p>GCI Type</p>
+          <ion-select placeholder="Select" interface="popover" (ionChange)="getPremium()" formControlName="sWTypeCo">
+            <ion-select-option [value]="1">GCI -11 with Survival Waiver</ion-select-option>
+            <ion-select-option [value]="2">GCI -15 with Survival Waiver</ion-select-option>
+            <ion-select-option [value]="3">GCI -25 with Survival Waiver</ion-select-option>
+            <ion-select-option [value]="4">GCI -36 with Survival Waiver</ion-select-option>
+          </ion-select>
+        </div>
+
+        <div class="item">
+          <p>GCI SI</p>
+          <input type="number" placeholder="Enter SW SI"  (focusout)="getPremium()" formControlName="sWSICo">
+        </div>
+    
+        <div class="item" *ngIf="!showswco">  
+          <p class="notesw">PPMC needs to be done for co-applicant.</p>
+    </div> 
+
+    <div class="item" *ngIf="swcoError">  
+      <p class="notesw"> GCI SI should greater than 65% of loan amount.</p>
+</div> 
+
+
+      </div>
+      <div *ngIf="coshow" (click)="coshow=!coshow" class="clickhere">
+        <span>show less </span>
+      </div>
+
+      <!-- <div class="item">
+      <p>SW SI</p>
+      <input placeholder="Enter SW SI"  (keypress)="getPremium()" formControlName="sWSICo">
+    </div>  -->
+
+
+    </form>
+
+
+    <br>
+
+</div>
+
+<div class="pdf" *ngIf="pdf">
+
+  
+    <button class="backbtn" (click)="pdf=false">
+      < Back</button>
+  
+
+
+  <div id="PrintInvoice" class="printInvoice">
+
+    <div class="box" style="margin-top: 5vh;">
+      <div class="logo">
+        <img class="logocompany" src="assets/images/logo2.png">
+        <div class="sellerdetail">
+          <!-- <p class="text">{{quote.agentname}}</p>
+          <p class="text">{{quote.agentmobile}}</p> -->
+        </div>
+      </div>
+    </div>
+
+    <br>
+    <p class="text">Date &nbsp;{{quote.date}}</p>
+
+    <div>
+      <div class="title">
+        <p class="text">Proposer Details </p>
+      </div>
+
+
+      <p class="text">Name &nbsp;{{quote.name}}</p>
+      <p class="text">Mobile &nbsp;{{quote.mobile}}</p>
+      <p *ngIf="quote.email" class="text">Email &nbsp;{{quote.email}}</p>
+      <p class="text">Pincode &nbsp;{{quote.pincode}}</p>
+
+      <p *ngIf="quote.address!=='' " class="text">Address &nbsp;{{quote.address}}</p>
+    </div>
+
+    <div>
+      <div class="title">
+        <p class="text">Quote Details</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Group</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.plan}}</p>
+      </div>
+    </div>
+
+    <div class="tablerowtitle">
+      <div>
+        <p class="text">Applicant</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;"></p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">GPA</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.gpavalue}}</p>
+      </div>
+    </div>
+
+
+    <div class="tablerow">
+      <div>
+        <p class="text">GHC</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.ghcvalue}}</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Protect Benifit</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.protectvalue}}</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Survival Waiver</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.waivervalue}}</p>
+      </div>
+    </div>
+
+<!--  -->
+
+    <div class="tablerowtitle">
+      <div>
+        <p class="text">Co-Applicant</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;"></p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">GPA</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.gpavalueco}}</p>
+      </div>
+    </div>
+
+
+    <div class="tablerow">
+      <div>
+        <p class="text">GHC</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.ghcvalueco}}</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Protect Benifit</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.protectvalueco}}</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Survival Waiver</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.waivervalueco}}</p>
+      </div>
+    </div>
+
+
+    <br>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Premium</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.premium}}</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">GST(18%)</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.gst}}</p>
+      </div>
+    </div>
+
+    <div class="tablerow">
+      <div>
+        <p class="text">Total Premium</p>
+      </div>
+      <div>
+        <p class="text" style="height: fit-content;">{{quote.finalpremium}}</p>
+      </div>
+    </div>
+
+
+    <div class="space4"></div>
+
+  </div>
+
+  <div class="backrow" *ngIf="!isloading">
+    <button class="backbutton" (click)="share()">Share </button>&nbsp;
+  </div>
+  <div class="backrow" *ngIf="isloading">
+    <button class="backbutton" (click)="share()"> <ion-spinner name="lines-sharp-small"
+        color="light"></ion-spinner></button>&nbsp;
+  </div>
+
+  <div class="sharerow">
+    <button class="proceed" id="load6" (click)="home()">Back To Home</button>
+  </div>
+
+</div>
+
+
+</ion-content>
+
+<ion-footer *ngIf="!pdf" class="footercolor">
+
+  <div class="footerbase">
+    <div class="nextdiv">
+      <div>
+        <p class="cover" *ngIf="premium>1" (click)="showcovers=!showcovers"></p>
+      </div>
+      <button (click)="pdf=true;next()" *ngIf="premium>1" class="next">Next</button>
+    </div>
+
+    <div class="footeritem">
+      <P>Premium</P>
+      <p>{{premium}}/-</p>
+    </div>
+    <div class="footeritem">
+      <P>Service Tax (18%)</P>
+      <p>{{gst}}/-</p>
+    </div>
+    <div class="footeritem">
+      <P>Total Premium</P>
+      <p>{{totalPremium}}/-</p>
+    </div>
+  </div>
+  <br>
+
+  <div *ngIf="showcovers" class="covers">
+
+    <div class="detailtitle">
+      <p>Applicant</p>
+      <p></p>
+    </div>
+
+
+    <div class="detail">
+      <p>GPA</p>
+      <p>{{gpavalue}}</p>
+    </div>
+    <div class="detail">
+      <p>GHC</p>
+      <p>{{ghcvalue}}</p>
+    </div>
+    <div class="detail">
+      <p>Protect Benifit</p>
+      <p>{{protectvalue}}</p>
+    </div>
+    <div class="detail">
+      <p>Survival Waiver </p>
+      <p>{{waivervalue}}</p>
+    </div>
+
+    <div class="detailtitle">
+      <p>Co-Applicant</p>
+      <p></p>
+    </div>
+
+
+    <div class="detail">
+      <p>GPA</p>
+      <p>{{gpavalueco}}</p>
+    </div>
+    <div class="detail">
+      <p>GHC</p>
+      <p>{{ghcvalueco}}</p>
+    </div>
+    <div class="detail">
+      <p>Protect Benifit</p>
+      <p>{{protectvalueco}}</p>
+    </div>
+    <div class="detail">
+      <p>Survival Waiver </p>
+      <p>{{waivervalueco}}</p>
+    </div>
+  </div>
+
+  <div class="morediv">
+    <p class="cover" *ngIf="premium>1 && !showcovers" (click)="showcovers=!showcovers">View More </p>
+    <p class="cover" *ngIf="premium>1 && showcovers" (click)="showcovers=!showcovers">View Less</p>
+
+  </div>
+ 
+</ion-footer>

@@ -1,0 +1,141 @@
+<ion-content [fullscreen]="true">
+
+  <ion-loading isOpen="true" message="Loading..." duration="1000" spinner="circular" showBackdrop="true"
+    translucent="false"></ion-loading>
+
+  <div class="logocompany2" [ngStyle]="{'margin-top':platformtype=='iphone' ? '20%' :'' }">
+    <img src="assets/images/logo2.png">
+  </div>
+
+  <div class="logo">
+    <img class="top" src="assets/icons/OfflineLogo.png">
+  </div>
+
+  <div *ngIf="!otppage">
+    <div class="logincard">
+      <div class="welcome">
+        <p class="welcometext">Hi, Welcome to Aditya Birla Capital !</p>
+      </div>
+
+
+
+      <div class="subcard">
+        <div class="welcome">
+          <span class="logintextdiv">Login or Sign up</span>
+        </div>
+        <div class="underlinediv">
+          <p class="underline"></p>
+        </div>
+
+      
+        <!-- user code form -->
+
+
+        <form [formGroup]="form" class="form">
+          <!-- 10 code for usercode -->
+<!-- 6 code for mobile -->
+          <div class="radiobuttons">
+            <!-- <div class="radio">
+
+
+
+
+              <input type="radio" id="usercode" (click)="resetforms();maxlength=10;" formControlName="type1" value="usercode"> &nbsp;
+              <label for="usercode" class="radiolable">User Code</label><br>
+            </div> &nbsp;&nbsp;&nbsp;&nbsp; -->
+            <div class="radio">
+              <!-- <input type="radio" id="mobile"  (click)="resetforms();maxlength=6;" formControlName="type1" value="mobile">&nbsp; -->
+              <label class="radiolable" (click)="resetforms();maxlength=6;" for="mobile">Mobile No</label><br>
+            </div>
+          </div>
+          
+<!--  -->
+<!--  -->
+<!--  -->
+          <!-- <ion-input type="text" *ngIf="maxlength==10" placeholder=" Enter your User Code" (keypress)="keyPressNoOnly6($event)" maxlength="11"
+            formControlName="usercode" class="inputcustom" NumberOnly ></ion-input> -->
+
+            <ion-input type="text" placeholder=" Enter 10 digit mobile number" (keypress)="keyPressNoOnly10($event)"  maxlength="10"
+            formControlName="mobile" class="inputcustom" NumberOnly ></ion-input>
+
+          <p class="error" *ngIf="((getFormControl('usercode').value.length ==0 && ( getFormControl('usercode').dirty  ) )  || ((getFormControl('mobile').value.length ==0 && ( getFormControl('mobile').dirty  )   ))  )">
+            Please enter  Mobile no.</p>
+
+
+            <p class="error"
+            *ngIf="invalidusercode">User Code Not Found.</p>
+
+              <p class="error"
+              *ngIf="mobileerror">Please enter valid Mobile No.</p>
+              <p class="error"
+              *ngIf="invalidmobile">Mobile number not found.</p>
+  
+
+
+          <button class="proceed" (click)="requestOtp()">Send OTP</button>
+        </form>
+<br>
+        <div class="welcome">
+          <p class="loginfooter" (click)="signin()">ABHI Employee Login <u (click)="signin()">click here</u></p>
+        </div>
+
+        <div class="welcome">
+          <u class="loginfooter-advisor" (click)="becomeAdvisor()">Become an Advisor</u>
+        </div>
+
+
+      </div>
+      <div>
+      </div>
+
+    </div>
+  </div>
+  <!--   otp code -->
+  <div *ngIf="otppage">
+    <form [formGroup]="otpform">
+      <div class="welcome">
+        <p class="welcometext">We've sent an otp on your register mobile number : {{maskedmobileno}} . Please enter it
+          here to continue.</p>
+        <div class="clockdiv">
+        </div>
+        <div class="otpinput">
+          <ion-input type="tel" placeholder="Enter OTP" minlength="6" maxlength="6"  formControlName="otp" NumberOnly class="inputcustom"></ion-input>
+          <span class="error"
+            *ngIf="(getOtpFormControl('otp').value.length ==0 && ( getOtpFormControl('otp').dirty || getOtpFormControl('otp').touched )  && !invalidOtp)">
+            Please enter OTP.</span>
+            <span class="error"
+            *ngIf="otpinputlength>5">Max length is 6.</span>
+            <span class="error"
+            *ngIf="invalidOtp">Invalid OTP</span>
+
+
+          <button class="proceed" (click)="verifyOtp()">Verify</button>
+
+        </div>
+      </div>
+    </form>
+    <div  *ngIf="showtimer" class="otpbtndiv">
+      <p  class="welcometext">Resend OTP in : {{clock}}</p>
+    </div>
+    
+      <div *ngIf="showResendOTP " class="otpbtndiv">
+        <a class="resendbtn" (click)="requestOtp()">Resend OTP</a>
+      </div>
+    
+    
+  </div>
+
+  <div class="change">
+    <button class="proceed" *ngIf="otppage "
+      (click)="otppage=false;reload()">Change Mobile No</button>
+    <!-- <button class="proceed" *ngIf="getFormControl('type1').value == 'usercode' && otppage"
+      (click)="otppage=false;reload()">Change User Code</button> -->
+
+  </div>
+
+
+
+  <br>
+  <br>
+
+</ion-content>

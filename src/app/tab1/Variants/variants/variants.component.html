@@ -1,0 +1,134 @@
+<ion-content [fullscreen]="true">
+
+  <ion-loading isOpen="true" message="Loading..." duration="1000" spinner="circular" showBackdrop="true"
+    translucent="false"></ion-loading>
+
+  <div class="logocompany2" [ngStyle]="{'margin-top':platformtype=='iphone' ? '20%' :'' }">
+
+    <img class="logo" src="assets/images/logo2.png">
+
+  </div>
+  <button class="headerbtn2" *ngIf="iframe ||staticlogin" (click)="iframe=false;staticlogin=false">back</button>
+  <button *ngIf="!(iframe ||staticlogin)" (click)="iframe=false;staticlogin=false"></button>
+
+
+  <div>
+
+    <div class="logo" *ngIf="!iframe && !staticlogin">
+<br>
+<br>
+    </div>
+
+  </div>
+
+
+  <!--  -->
+
+  <div class="viewalldiv" *ngIf="!iframe && !staticlogin">
+
+    <p class="explore">Explore Products </p>
+    <p class="view" (click)="redirect(5)">View All</p>
+  </div>
+
+  <div *ngIf="!iframe && !staticlogin" class="selectfresh">
+    <div class="freshdiv" (click)="plan=1;redirect(1)">
+      <div class="infodiv">
+        <span class="productname">Activ Health Enhanced</span>
+        <span class="infocard">1.Day 1 Cover for Chronic Illnesses.</span>
+        <span class="infocard">2.586-day care procedures covered.</span>
+        <span class="infocard">3.Cashless home treatment</span>
+      </div>
+      <div class="footerpremium">
+        <span class="premiumte">Premium </span><span class="textcard">8,215*/yr</span>
+      </div>
+    </div>
+
+    <div class="freshdiv" (click)="plan=2;redirect(2)">
+      <div class="infodiv">
+
+      <span class="productname">Activ Health SAVR</span>
+      <span class="infocard">1.Enjoy up to 100% of premium back as HealthReturns™.</span>
+      <span class="infocard">2.Listed Non-medical expenses during claim are covered</span>
+    </div>
+
+      <div class="footerpremium">
+        <span class="premiumte">Premium </span><span class="textcard">9,241*/yr</span>
+      </div>
+    </div>
+  </div>
+
+
+  <div *ngIf="!iframe && !staticlogin" class="selectfresh">
+   
+
+    <div class="freshdiv" (click)="plan=3;redirect(3)">
+      <div class="infodiv">
+      <span class="productname">Activ One VIP</span>
+      <span class="infocard">1.Maternity coverage worldwide (Excluding USA and Canada)</span>
+      <span class="infocard">2.Enjoy up to 100% of premium
+        back as HealthReturns™.</span>
+      </div>
+      <div class="footerpremium">
+                <span class="premiumte">Premium </span><span class="textcard">17,011*/yr</span>
+
+      </div>
+
+    </div>
+
+    <div class="freshdiv" (click)="plan=4;redirect(4)">
+      <div class="infodiv">
+
+      <span class="productname">Activ One VIP+</span>
+      <span class="infocard">1.Enjoy 100% of premium
+        back as HealthReturns™.</span>
+      <span class="infocard">2.Maternity coverage worldwide.</span>
+      <span class="infocard">3.Global cover for emergency.</span>
+    </div>
+
+      <div class="footerpremium">
+        <span class="premiumte">Premium </span><span class="textcard">49,702*/yr</span>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="loginline" *ngIf="!iframe && !staticlogin">
+    <!-- <p class="clickherebtn" (click)="staticlogin=true;">Click here to Sign In using IMD Code/Email</p> -->
+  </div>
+
+  <div class="inputrow" *ngIf="staticlogin">
+    <br>
+    <br>
+    <br>
+    <br> <br>
+    <br> <br>
+    <br> <br>
+    <br> <br>
+    <br>
+    <label class="label">IMD Code or Employee Code </label>
+    <input autofocus [(ngModel)]="IMDCode" id="input" class="inputcustom" placeholder="" type="text">
+  </div>
+
+  <div class="inputrow" *ngIf="staticlogin">
+
+    <label class="label">Enter Password </label>
+    <input class="inputcustom" placeholder="" [(ngModel)]="otpcode">
+
+  </div>
+  <div class="errordiv" *ngIf="staticlogin">
+    <span *ngIf="otperror" class="error"> Incorrect Password</span>
+    <span *ngIf="imdcodeerror" class="error"> Incorrect IMDCode</span>
+  </div>
+  <div class="row2" *ngIf="staticlogin">
+    <button class="proceed" (click)="proceed();getOtp()">Submit</button>
+    <!-- <button class="proceed"  (click)="login()">Login</button> -->
+<!--  -->
+  </div>
+
+  <div class="change">
+    <button (click)="logout()" class="proceed">Logout</button>
+    </div>
+  
+  <br>
+</ion-content>

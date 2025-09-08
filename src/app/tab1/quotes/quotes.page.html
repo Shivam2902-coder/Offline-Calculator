@@ -1,0 +1,123 @@
+<ion-content [fullscreen]="true">
+
+
+  <div class="header" [ngStyle]="{'height': platformtype=='iphone' ? '12%':'7%' }">
+    <div class="toolbar" [ngStyle]="{'margin-top':platformtype=='iphone' ? '12%' :'' }">
+      <div class="greeting">
+        <span>
+          Hello, {{name}} !
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <div *ngIf="updateRequired" class="update">
+    <span style="font-size: 50px; color: rgb(252, 104, 104);">&#9888; </span>
+    <p class="note">Update Required. </p><br>
+    <div class="row">
+      <button class="updatebutton">Update</button>
+    </div>
+
+  </div>
+  <div *ngIf="!updateRequired">
+    <div class="totalquotes">
+      <i class="fa fa-group"></i> &nbsp; &nbsp;<span class="quotenumber">{{quotenumber}}</span><br>
+      <div class="space"></div>
+      <span class="totallabel">Total Quotes Generated</span>
+    </div>
+
+    <div class="slider">
+      <swiper-container [autoplay]="true">
+
+        <swiper-slide *ngFor="let img of sliderimgarr">
+          <img class="imageslider" (click)="redirect(img.RedirectionURL)" [src]="img.ImageURL" alt="Image">
+        </swiper-slide>
+
+
+      </swiper-container>
+    </div>
+
+    <br>
+
+
+
+    <div class="search">
+      <ion-searchbar show-clear-button="always" (ionInput)="handleInput($event)"></ion-searchbar>
+    </div>
+
+   
+
+    <div class="row" *ngIf="showdeletediv ">
+      <button class="deletebutton" *ngIf="!showdelete" (click)="showdelete=true">Delete All</button>
+
+      <div *ngIf="showdelete" class="deleteselected">
+        <p *ngIf="showdelete" class="question">Are you sure, you want to delete all quotes ?</p>
+        <p *ngIf="onemonthlimit && showdelete" class="question">Maxium limit of quotes for a month is reached please
+          delete few quotes.</p>
+
+        <div class="yesnobutton">
+          <button class="deletebutton" (click)="showdelete=false">No</button> &nbsp;
+          <button class="nobutton" (click)="deleteall();showdelete=false">Yes</button>
+        </div>
+
+      </div>
+    </div>
+    <br>
+    <br>
+
+    <div class="nodata" *ngIf="show">
+      <br>
+
+      <img style="height: 20vh;" src="assets/images/no_data.png">
+
+      <br>
+      <span>No quotes to show.</span>
+    </div>
+
+
+    <div *ngIf="!show">
+
+      <div *ngFor="let quote of showarray| paginate: { itemsPerPage: 20, currentPage: p }">
+        <div class="card">
+          <div class="options">
+            <span (click)="showQuote(quote.id,quote)" class="name"><i class="fa">&#xf007;</i> &nbsp;
+              &nbsp;{{quote.name}}</span>
+            <div class="actions">
+              <span (click)="delete(quote.id)" class="shareicon"> <i style="font-size:24px;color:rgb(219, 57, 57)"
+                  class="fa">&#xf014;</i></span>
+            </div>
+          </div>
+          <span (click)="showQuote(quote.id,quote)" class="mobileno"><i class="fa">&#xf095;</i> &nbsp; {{quote.mobile}} &nbsp;
+            <i class="fa">&#xf073;</i>
+            {{quote.date}}</span>
+          <div class="cost" (click)="showQuote(quote.id,quote)">
+            <div class="premium" (click)="showQuote(quote.id,quote)">
+              <div class="pricediv">
+                <span class="price"><i class="fa symbol">&#xf156;</i> {{quote.finalpremium}}<span
+                    class="year">/-</span></span> &nbsp; &nbsp; <span>Tenure: <span
+                    class="red">{{quote.tenure}}</span></span>
+
+              </div>
+              <span class="mobileno">{{quote.plan}}</span>
+              <br>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div>
+
+        <pagination-controls (pageChange)="p=$event">
+        </pagination-controls>
+
+      </div>
+    </div>
+
+    <div class="create" (click)="create()">
+      <span class="plus">New +</span>
+    </div>
+  </div>
+  <p></p>
+</ion-content>

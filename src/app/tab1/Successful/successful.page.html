@@ -1,0 +1,218 @@
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<ion-content [fullscreen]="true">
+  
+  <ng-template #customLoadingTemplate>
+    <div class="custom-class">
+      <!-- <h3>Loading...</h3> -->
+    </div>
+  </ng-template>
+
+  <!-- <ion-loading message="Loading..." duration="500" spinner="circular" trigger="load6" showBackdrop="true"
+  translucent="false"></ion-loading>  -->
+    <ngx-loading
+  [show]="loading"
+  [config]="{ backdropBorderRadius: '3px' }"
+  [template]="customLoadingTemplate"
+></ngx-loading>
+
+<div class="back">
+  <button class="backbutton" (click)="back()">Back</button>
+</div>
+
+  <div style="min-height: 80vh;">
+
+    <div *ngIf="!pdfpage">
+    </div>
+
+    <div class="pdfpage" *ngIf="pdfpage"> 
+
+      <div id="PrintInvoice" class="invoice-box" >
+
+        <div class="box" style="margin-top: 5vh;">
+          <div class="logo">
+          <img class="logocompany" src="assets/images/logo2.png">
+          <div class="sellerdetail">
+            <p class="text">{{quote.agentname}}</p>
+            <p class="text">{{quote.agentmobile}}</p>
+          </div>
+        </div>
+        <br>
+        <p class="text">Date &nbsp;{{quote.date}}</p>
+        
+        <div>
+          <div class="title">
+            <p class="text">Proposer Details </p>
+          </div>
+          
+
+          <p class="text">Name &nbsp;{{quote.name}}</p>
+          <p class="text">Mobile &nbsp;{{quote.mobile}}</p>
+          <p *ngIf="quote.email" class="text">Email &nbsp;{{quote.email}}</p>
+          <p class="text">Pincode &nbsp;{{quote.pincode}}</p>
+
+          <p *ngIf="quote.address!=='' "  class="text">Address &nbsp;{{quote.address}}</p>
+        </div>
+        
+        <div>
+          <div class="title">
+            <p class="text">Quote Details</p>
+          </div>
+          
+
+          <div class="tablerow">
+            <div>
+              <p class="text">Insuring</p>
+            </div>
+            <div>
+              <p class="text" style="height: fit-content;">{{quote.memberstring}}</p>
+            </div>
+          </div>
+          <div class="tablerow">
+            <div>
+              <p class="text">Product</p>
+            </div>
+            <div>
+              <p class="text">{{quote.plan}}</p>
+            </div>
+          </div>
+          <div class="tablerow">
+            <div>
+              <p class="text">Policy-Type</p>
+            </div>
+            <div>
+              <p class="text">{{quote.policytype}}</p>
+            </div>
+          </div>
+          <div class="tablerow">
+            <div>
+              <p class="text">Tenure</p>
+            </div>
+            <div>
+              <p class="text">{{quote.tenure}}</p>
+            </div>
+          </div>
+          <div class="tablerow" *ngIf="quote.policytype=='FamilyFloater' || quote.policytype=='Family Floater' ">
+            <div>
+              <p class="text2">Sum Insured</p>
+            </div>
+            <div>
+              <p class="text">{{quote.sum}}/-</p>
+            </div>
+          </div>
+
+          <div *ngIf="quote.policytype!=='FamilyFloater' && quote.policytype!=='Family Floater' ">
+            <div class="tablerow">
+              <div>
+                <p class="text2">Sum Insured</p>
+              </div>
+            </div>
+            <div>
+            </div>
+            <div class="sumcard" *ngFor="let sum of sumarr">
+              <div>
+                <p class="text">{{sum.relation}}</p>
+              </div>
+              <div >
+                <p class="text">{{sum.sum}} /-</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tablerow">
+            <div>
+              <p class="text">Base Premium</p>
+            </div>
+            <div>
+              <p class="text">{{quote.premium}} /-</p>
+            </div>
+          </div>
+
+          <div *ngIf="arraylength!==0 " >
+            <p class="text2">Covers :</p>
+          </div>
+          <div *ngFor="let cover of coverarray">
+            <div class="tablerow">
+              <div>
+                <p class="text">{{cover.name}}</p>
+              </div>
+              <div>
+                <p class="text">{{cover.premium}} /-</p>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="tablerow">
+            <div>
+              <p class="text">GST (18%)</p>
+            </div>
+            <div>
+              <p class="text">{{quote.gst}} /-</p>
+            </div>
+          </div>
+          <div class="tablerow">
+            <div>
+              <p class="text">Total Premium</p>
+            </div>
+            <div>
+              <p class="text" style="font-weight: 800; font-size: 11;">{{quote.finalpremium}}/-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <div class="backrow" *ngIf="!isloading">
+        <button class="backbutton" (click)="share()">Share </button>&nbsp;
+      </div>
+      <div class="backrow" *ngIf="isloading">
+        <button class="backbutton" (click)="share()"> <ion-spinner name="lines-sharp-small" color="light" ></ion-spinner></button>&nbsp;
+      </div>
+
+      <div class="backrow" >
+        <button class="backbutton" *ngIf="quote.showbuy" (click)="buy()">Buy Now</button>&nbsp;
+      </div>
+
+    </div>
+  </div>
+
+
+   <!-- <div *ngIf="request!=='' "> -->
+
+    <!-- <div *ngFor="let member of request.data.Members">
+      <u class="testchar" class="testchar">{{member.age}}</u> &nbsp; 
+      <span class="testchar">{{member.relation}}</span> &nbsp; 
+      <span class="testchar">{{member.gender}}</span> &nbsp; 
+      <span class="testchar">{{member.sumInsured}}</span> &nbsp;
+      <span class="testchar">{{member.sum}}</span> &nbsp; 
+      <div *ngFor="let cover of member.covers">
+             <span class="testchar">{{cover.name}}</span> &nbsp; 
+             <span class="testchar">{{cover.OptionalSI}}</span>&nbsp; 
+             <span class="testchar">{{cover.riskClass}}</span>
+
+
+      </div>
+      <span>-----</span>
+    </div> 
+  </div>
+  <span class="testchar" *ngIf="request!=='' "> members : {{request.data.proposerDetails.memberstring}}</span> <br>
+  <span class="testchar" *ngIf="request!=='' "> Pincode : {{request.data.proposerDetails.pincode}}</span> <br>
+  <span class="testchar" *ngIf="request!=='' ">Room Type : {{request.data.proposerDetails.roomtype}}</span> <br>
+  <span class="testchar" *ngIf="request!=='' ">Policy-Type : {{request.data.proposerDetails.policytype}}</span> <br>
+  <span class="testchar" *ngIf="request!=='' "> Plan : {{request.data.proposerDetails.planName}}</span> 
+  <span class="testchar" *ngIf="request!=='' ">{{request.data.proposerDetails.productName}}</span> <br>
+  <span class="testchar" *ngIf="request!=='' ">Tenure : {{request.data.proposerDetails.tenure}}</span> <br>
+  <span class="testchar" *ngIf="request!=='' ">Sum : {{request.data.proposerDetails.sum}}</span> <br>
+
+  <p>{{Response}}</p> -->
+
+<!-- <textarea>{{requeststring}}</textarea>
+<textarea>{{Response}}</textarea>  -->
+
+  <div class="sharerow">
+    <button class="proceed" id="load6" (click)="home()">Back To Home</button>
+  </div>
+
+</ion-content>

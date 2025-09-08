@@ -1,0 +1,226 @@
+$red:rgb(211, 31, 31);
+$lightpink:rgb(249, 211, 219);
+$blue:rgb(226, 227, 237);
+$lightblue:rgb(230, 231, 241);
+$lightblack:rgb(129, 128, 128);
+
+.logocompany2{
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 15px 10px 15px;
+    // height: 50px;
+  
+}
+.input{
+    font-size: 0.9rem;
+    border-bottom: 1px solid black;
+}
+.laoding{
+text-align: center;
+color: rgb(241, 135, 135);
+font-size: 14px;
+margin-top: 10vh;
+font-weight: 700;
+}
+
+.logo{
+   margin-top: 2vh;
+    padding: 10% 20px -20px 20px;
+    display: flex;
+    justify-content: center;
+}
+.bottom{
+    position: absolute;
+    margin-left: 39%;
+    margin-top: -7%;
+}
+.welcome{
+margin: 20px 0px 0px 0px;
+text-align: center;
+font-size: 1.4rem;
+font-weight: 500;
+color: rgb(45, 45, 45);
+}
+.underlinediv{
+  display: flex;
+  justify-content: center;
+}
+.login{
+margin: 30px 20px 20px 20px;
+text-align: center;
+font-size: 1rem;
+font-weight: 700;
+color: rgb(106, 104, 104);
+
+}
+.inputrow{
+    margin: 0px 15px 5px 15px;
+    border-radius: 5px;
+    padding: 5px ;
+}
+.label{
+font-weight: 600;
+color: $lightblack;
+font-size: 0.9rem;
+}
+
+.row2{
+  margin-top: 10vh;
+  margin :0px 30px 0px 30px;
+}
+.underline{
+  border: 1px solid red;
+  width: 30%;
+}
+.inputcustom{
+    margin-top: 10px;
+    background-color: rgb(251, 239, 239);
+    height: 50px;
+    width: 100%;
+    border: 1px solid rgb(76, 75, 75);
+    padding-left: 10px;
+    font-weight: 600;
+    font-size: 12px;
+    counter-reset: rgb(247, 78, 78);
+    }
+    .inputcustom:focus{
+       background-color:$lightblue;
+       border: none;
+       color: rgb(115, 114, 114);
+    }
+    .proceed{
+      border-radius: 5px;
+    }
+
+.resendbtn{
+  color: red;
+}
+.form{
+  padding: 20px;
+}
+.forgot{
+    padding: 18px ;
+    text-align: center;
+    color: rgb(251, 84, 84);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+.language{
+    padding: 10px 0px 0px 20px ;
+    font-weight: 700;
+}
+.loader{
+    height: 100%;
+    width:100%;
+    padding-top: 45%;
+    align-items: center;
+}
+.loader {
+    border: 16px solid #f3f3f3; /* Light grey */
+    border-top: 16px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 2s linear infinite;
+  }
+  .imdcode{
+    font-size: 12px;
+    font-weight: 700;
+    color: rgb(232, 62, 62);
+  }
+  .buttonrow{
+    display: flex;
+    justify-content: center;
+  }
+  .button{
+    height: 40px;
+    width: 100px;
+    color: red;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: white;
+  }
+  .error{
+    font-size: 12px;
+    font-weight: 700;
+    color: rgb(227, 75, 75);
+  }
+  .errordiv{
+    margin: 0px 20px 0px 40px;
+    height: 40px;
+  }
+.logincard{
+  margin: 10px;
+  background-color: rgb(250, 236, 236);
+  height: 450px;
+  border-radius: 5px;
+}
+.top{
+  width: 50%;
+}
+.welcometext{
+  font-size: 14px;
+  color: rgb(123, 121, 121);
+  padding: 12px 12px 2px 12px;
+  font-weight: 600;
+}
+.subcard{
+  background-color: white;
+height: 390px;
+margin:10px;
+border-radius: 5px;
+}
+.logintextdiv{
+font-size: 14px;
+color: rgb(243, 44, 44);
+font-weight: 700;
+padding: 10px 10px 0px 10px;
+}
+.otpbtndiv{
+  display: flex;
+  justify-content: right;
+  width: 100%;
+  padding: 15px;
+}
+.clockdiv{
+  display: flex;
+  justify-content: right;
+}
+
+.loginfooter{
+  font-size: 14px;
+  color: rgb(247, 29, 29);
+  font-weight: 700;
+  padding: 10px 10px 0px 10px;
+  
+}
+.loginfooter-advisor{
+  font-size: 16px;
+  color: rgb(247, 29, 29);
+  font-weight: 700;
+  padding: 10px 10px 0px 10px;
+  
+}
+
+
+.radiobuttons{
+  justify-content: left;
+  display: flex;
+  
+}
+.radiolable{
+font-size: 14px;
+font-weight: 700;
+color: rgb(110, 110, 109);
+}
+.otpinput{
+padding: 10px 5% 10px 5%;
+}
+.change{
+padding: 10px 60% 10px 5%
+}
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }

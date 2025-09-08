@@ -1,0 +1,111 @@
+<ion-content [fullscreen]="true">
+  <div class="header" style="min-height: 50px;" [ngStyle]="{'height': platformtype=='iphone' ? '6rem':'3.5rem' }"   >
+    <div class="toolbar"  [ngStyle]="{'margin-top':platformtype=='iphone' ? '2.5rem' :'' }">
+   
+      <div class="greeting">
+        <span>
+          <ion-icon name="chevron-back-outline" (click)="prev()"></ion-icon> &nbsp;
+          Proposer Details
+        </span>
+      
+    </div>
+  </div>
+<br>
+
+  <form [formGroup]="form">
+
+    <div class="conainer">
+      <div class="inputrow">
+        <label class="inputlabel" >First Name<span>*</span></label><br>
+        <ion-input   [value]="inputModel"
+        (ionInput)="onInput($event)"
+        #ionInputEl 
+        (focusout)="setFirstName()" maxlength="20" class="inputcustom" placeholder="First Name"
+         type="text" formControlName="firstname"></ion-input>
+        <div class="warning red-text font-error"
+          *ngIf="form.get('firstname')?.touched && form.get('firstname')?.errors?.['required']">
+          Please enter first name.
+        </div>
+        <div class="warning red-text font-error"
+        *ngIf="firstnamelengtherror ">
+        Firstname should be maximum 20 characters.
+      </div>
+
+      </div>
+
+      <div class="inputrow">
+        <label class="inputlabel">Middle Name</label><br>
+        <ion-input [value]="inputModel"
+        (ionInput)="onInput2($event)"
+        #ionInputE2  maxlength="20" [ngModelOptions]="{standalone: true}"  (focusout)="setMiddleName()" class="inputcustom" placeholder="Middle Name"  type="text" [(ngModel)]="middlename">
+        </ion-input>
+        <div class="warning red-text font-error"
+        *ngIf="middlenamelengtherror ">
+        Middlename should be maximum 20 characters.
+      </div>
+
+      </div>
+      <div class="inputrow">
+        <label class="inputlabel">Last Name<span></span></label><br>
+        <ion-input [value]="inputModel"
+        (ionInput)="onInput3($event)"
+        #ionInputE3  maxlength="20" (focusout)="setLastName()" class="inputcustom" placeholder="Last Name" type="text" formControlName="lastname">
+       </ion-input>
+        <!-- <div class="warning red-text font-error"
+          *ngIf="form.get('lastname')?.touched && form.get('lastname')?.errors?.['required']">
+          Please enter last name.
+        </div> -->
+        <!-- <div class="warning red-text font-error"
+        *ngIf="lastnamelengtherror ">
+        Lastname should be maximum 20 characters.
+      </div> -->
+
+      </div>
+
+      <div class="inputrow">
+        <label class="inputlabel">Mobile No<span></span></label><br>
+
+        <ion-input  [(ngModel)]="inputModel5"
+        (ionInput)="onInputmobile($event)"
+        #ionInputE5  type="text" class="inputcustom" placeholder="Mobile Number" maxlength="10" formControlName="mobile" NumberOnly
+          ></ion-input>
+
+        <!-- <div class="warning red-text font-error"
+        *ngIf="form.get('mobile')?.touched && mobilenolength!==10 ">
+        Mobile number should be 10 digit.
+      </div> -->
+      </div>
+
+      <div class="inputrow">
+        <label  class="inputlabel">Email<span></span></label><br>
+        <ion-input [(ngModel)]="inputModel7"
+        (ionInput)="onInputemail($event)"
+        #ionInputE7 (focusout)="setEmail()" (click)="scrollbottom()"  class="inputcustom" maxlength="50" placeholder="Email Address" type="email" [ngModelOptions]="{standalone: true}" [(ngModel)]="email"></ion-input>
+      </div>
+
+      <div class="inputrow">
+        <label   class="inputlabel">Pincode<span>*</span></label><br>
+        <ion-input [(ngModel)]="inputModel6" (click)="scrollbottom()"
+        (ionInput)="onInputpincode($event)"
+        #ionInputE6 type="text" class="inputcustom" placeholder="PIN Code" maxlength="6" formControlName="pincode" NumberOnly
+          ></ion-input>
+
+        <div class="warning red-text font-error"
+        *ngIf="pincodelength>1 && pincodelength!==6">
+        Pincode length should be 6 digit.
+       </div>
+
+      </div>
+      <br>
+      <div class="footerbuttons">
+        <div class="row2float">
+          <button class="backbutton" (click)="prev()">Back</button>
+          <button class="getquotebutton" (click)="next()">Proceed</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+</ion-content>
+

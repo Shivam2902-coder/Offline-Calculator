@@ -1,0 +1,1442 @@
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<ng-template #customLoadingTemplate>
+  <div class="custom-class">
+    <!-- <h3>Loading...</h3> -->
+  </div>
+</ng-template>
+<ngx-loading
+[show]="loading"
+[config]="{ backdropBorderRadius: '3px' }"
+[template]="customLoadingTemplate"
+></ngx-loading>
+
+
+<ion-content [fullscreen]="true">
+  <!-- <div class="my-invisible-overlay" [hidden]="!inputEnabled"> -->
+    <div class="header" [ngStyle]="{'height': platformtype=='iphone' ? '12%':'7%' }"   >
+      <div class="toolbar"  [ngStyle]="{'margin-top':platformtype=='iphone' ? '12%' :'' }">
+        <div class="greeting">
+        <span>
+          <ion-icon *ngIf="memberspage" name="chevron-back-outline" (click)="prev()"></ion-icon>
+          <ion-icon *ngIf="dieseasepage" name="chevron-back-outline" (click)="prevondieseasepage()"></ion-icon>
+          <ion-icon *ngIf="coverspage" name="chevron-back-outline" (click)="prevoncoverspage()"></ion-icon> &nbsp;
+          Plan Details
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="memberpage"  [hidden]="!(!dieseasepage && !coverspage && memberspage )">
+
+      <div class="members">
+
+
+        <div class="information">
+          
+          <div class="pincodecard">
+            <div class="pincode">
+              <div class="pincodelabel">
+                <span>Pincode </span>
+              </div>
+              <form [formGroup]="form">
+              <input id="pincode" type="text" style="width:50%" NumberOnly maxlength="6"   class="pincodeinput"
+                formControlName="pincode" (keypress)="($event.charCode >= 48 && $event.charCode < 58)" (focusout)="setpin();setPincode();">
+              </form>
+              <div class="pincodezone">
+                <span>{{zone}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="selecttenure">
+            <p>Tenure</p>
+            <ion-select label="Tenure :" interface="popover" (ionChange)="setTenure($event)" placeholder="{{tenure}}">
+              <ion-select-option value="1">1 Year</ion-select-option>
+              <ion-select-option value="2">2 Year</ion-select-option>
+              <ion-select-option value="3">3 Year</ion-select-option>
+            </ion-select>
+          </div>
+
+          <div [hidden]="!(plancode!==3 && policyType=='familyFloater') " class="selecttenure">
+            <p>Room Type</p>
+            <ion-select label="Room Type :" interface="popover" (ionChange)="setRoomTypeFloater($event)"
+              placeholder="{{roomtypestring}}">
+              <ion-select-option *ngIf="plancode!==3" value="1.1">Any</ion-select-option>
+              <ion-select-option *ngIf="plancode!==3" value="1">Single Ac</ion-select-option>
+              <ion-select-option *ngIf="plancode!==3" value="0.9">Shared</ion-select-option>
+            </ion-select>
+          </div>
+
+          <div class="space"></div>
+          <div class="family">
+            <button id="load3" (click)="setPolicyType('1')"
+              [ngStyle]="{'border': policyType=='multiIndividual' ? '1px solid red':''}"
+              class="multi">Multi Individual
+              &nbsp;&nbsp;<i *ngIf="policyType=='multiIndividual' " class="fa tick">&#xf00c;</i></button>&nbsp;&nbsp;
+            <button id="load4" (click)="setPolicyType('2')"
+              [ngStyle]="{'border': policyType=='familyFloater' ? '1px solid red':''}"
+              class="multi">Family floater
+              &nbsp;&nbsp; <i class="fa tick" *ngIf="policyType=='familyFloater' ">&#xf00c;</i></button>
+          </div>
+          <br>
+        </div>
+        <br>
+        <div class="resetrow">
+          <button class="resetbutton" id="load5" (click)="resetdata()">Reset
+          </button>
+        </div>
+
+
+        <div class="errorrow"
+          *ngIf="( noselectederror || pincodeerror ) && premiumshow==0 && policyType=='multiIndividual' ">
+
+          <p *ngIf="premiumshow==0 && !selectatleasttwomembers " class="errorsentense">Select at least one
+            member. </p><br>
+          <p *ngIf="pincodeerror" class="errorsentense">Please Enter Pincode. </p><br>
+
+        </div>
+
+        <div class="errorrow" *ngIf="(!isFloaterValid || pincodeerror )  && policyType=='familyFloater' ">
+
+          <p *ngIf="pincodeerror" class="errorsentense">Please Enter Pincode. </p><br>
+
+          <!-- <p *ngIf="!isFloaterValid  " class="errorsentense">This combination is not valid for family floater. </p><br> -->
+        </div>
+
+
+        <div>
+          <div class="addmembers">
+            <div *ngIf="policyType=='familyFloater' && onlythreekidserror " class="errorrow">
+              <p class="note">Only three kids allowed in family floater. </p>
+            </div>
+            <div *ngIf="policyType=='familyFloater' && (adultcount+kidcounter)==1 " class="errorrow">
+              <p class="note">At least two members required in family floater plan. </p>
+            </div>
+            <div *ngIf="policyType=='familyFloater' && kidcounter>=2  && plancode==3 && masterpremium==0"
+              class="errorrow">
+              <p class="note">Self and Souse are compulsory for Premire to select more than one kid. </p>
+            </div>
+
+
+            <div class="familydiv">
+              <div *ngFor="let member of modelarray">
+                <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'1px solid rgb(175, 175, 175)' }" 
+              
+                  *ngIf="member.member=='Self' || member.member == 'Spouse'  ">
+                  <div (click)="preselect(member.id);" class="avatar"><i class="fa"
+                      style="font-size: 26px; color: rgb(61, 60, 60);">&#xf007;</i></div>
+                  <div (click)="preselect(member.id);" class="membertype">
+                    <p>{{member.member}}</p>
+                  </div>
+                  <div class="gender" style="width: 30%;">
+                    <ion-select  interface="popover"
+                      (ionChange)="setGender($event,member.id)" placeholder="Male">
+                      <ion-select-option value="Male">Male</ion-select-option>
+                      <ion-select-option value="Female">Female</ion-select-option>
+                    </ion-select>
+                    <!-- <span *ngIf=" premiumshow!==0 ">{{member.gender}}</span> -->
+                  </div>
+                  <div class="ageinput " [id]="member.member" [ngClass]="{ danger : member.ageerror }">
+                    <ion-select interface="popover" (ionChange)="setAge($event,member.id)" placeholder="Age"
+                      autofocus>
+                      <ion-select-option *ngFor="let age of ageArray"
+                        [value]="age.value">{{age.string}}</ion-select-option>
+                    </ion-select>
+                  </div>
+
+                  <div class="toggleself">
+                    <button id="load1" *ngIf="!member.selected  " (click)="  selectmember(member.id)"
+                      class="selectbutton">
+                    </button>
+                    <button id="load1" *ngIf="member.selected" (click)=" selectmember(member.id);deleteselected=true;"
+                      class="selectbutton">
+                      <span class="shareicon"> <i style="font-size:24px;color:rgb(219, 57, 57)"
+                          class="fa">&#xf014;</i></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Daughter -->
+
+              <div class="member">
+                <div class="avatar"><img src="assets/images/daughter.png">
+                </div>
+                <div class="membertype">
+                  <p>Daughter</p>
+                </div>
+                <div style="width: 32%;" class="space">
+                </div>
+                <div class="toggle2">
+                  <button class="selectbutton" (click)="removedaughter(); "><img
+                      src="assets/icons/remove-member.png"></button>
+                  <span>{{daughtercounter}}</span>
+                  <button class="selectbutton" (click)="adddaughter(); "><img
+                      src="assets/icons/add-member.png"></button>
+                </div>
+              </div>
+
+              <div *ngFor="let member of modelarray">
+                <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'2px solid rgb(175, 175, 175)' }"
+                  *ngIf="member.iskid==true && member.masterselected==true && member.gender=='Female' ">
+                  <div class="avatar"><img src="assets/images/daughter.png"></div>
+                  <div class="membertype">
+                    <p>{{member.member}}</p>
+                  </div>
+                  <div style="width: 22%;" class="space">
+                  </div>
+
+                  <div class="ageinput " [ngClass]="{ danger : member.ageerror }">
+                    <!-- <input class="enterage" type="number" (focusout)="selectmember(member.id)" [(ngModel)]=member.age
+                    placeholder="Age"> -->
+                    <ion-select interface="popover" (ionChange)="setAge($event,member.id)" placeholder="Age">
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="1">Less than 1
+                        Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="2">2 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="3">3 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="4">4 Year</ion-select-option>
+                      <ion-select-option value="5">5 Year</ion-select-option>
+                      <ion-select-option value="6">6 Year</ion-select-option>
+                      <ion-select-option value="7">7 Year</ion-select-option>
+                      <ion-select-option value="8">8 Year</ion-select-option>
+                      <ion-select-option value="9">9 Year</ion-select-option>
+                      <ion-select-option value="10">10 Year</ion-select-option>
+                      <ion-select-option value="11">11 Year</ion-select-option>
+                      <ion-select-option value="12">12 Year</ion-select-option>
+                      <ion-select-option value="13">13 Year</ion-select-option>
+                      <ion-select-option value="14">14 Year</ion-select-option>
+                      <ion-select-option value="15">15 Year</ion-select-option>
+                      <ion-select-option value="16">16 Year</ion-select-option>
+                      <ion-select-option value="17">17 Year</ion-select-option>
+                      <ion-select-option value="18">18 Year</ion-select-option>
+                      <ion-select-option value="19">19 Year</ion-select-option>
+                      <ion-select-option value="20">20 Year</ion-select-option>
+                      <ion-select-option value="21">21 Year</ion-select-option>
+                      <ion-select-option value="22">22 Year</ion-select-option>
+                      <ion-select-option value="23">23 Year</ion-select-option>
+                      <ion-select-option value="24">24 Year</ion-select-option>
+                      <ion-select-option value="25">25 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="26">26 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="27">27 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="28">28 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="29">29 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="30">30 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="31">31 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="32">32 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="33">33 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="34">34 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="35">35 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="36">36 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="37">37 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="38">38 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="39">39 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="40">40 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="41">41 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="42">42 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="43">43 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="44">44 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="45">45 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="46">46 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="47">47 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="48">48 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="49">49 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="50">50 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="51">51 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="52">52 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="53">53 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="54">54 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="55">55 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="56">56 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="57">57 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="58">58 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="59">59 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="60">60 Year</ion-select-option>
+
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="61">61 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="62">62 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="63">63 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="64">64 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="65">65 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="66">66 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="67">67 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="68">68 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="69">69 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="70">70 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="71">71 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="72">72 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="73">73 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="74">74 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="75">75 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="76">76 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="77">77 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="78">78 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="79">79 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="80">80 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="91">91 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="92">92 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="93">93 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="94">94 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="95">95 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="96">96 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="97">97 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="98">98 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="99">99 Year</ion-select-option>
+
+
+
+
+
+                    </ion-select>
+
+                  </div>
+                  <div class="toggleself">
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Son -->
+
+              <div class="member">
+                <div class="avatar"><img src="assets/images/son.png"></div>
+                <div class="membertype">
+                  <p>Son</p>
+                </div>
+                <div style="width: 32%;">
+                </div>
+
+                <div class="toggle2">
+                  <button class="selectbutton" (click)="removeson(); "><img
+                      src="assets/icons/remove-member.png"></button>
+                  <span>{{soncounter}}</span>
+                  <button class="selectbutton" (click)="addson(); "><img src="assets/icons/add-member.png"></button>
+                </div>
+              </div>
+
+              <div *ngFor="let member of modelarray">
+                <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'1px solid rgb(175, 175, 175)' }"
+                  *ngIf="member.iskid==true && member.masterselected==true && member.gender=='Male' ">
+                  <div class="avatar"><img src="assets/images/son.png"></div>
+                  <div class="membertype">
+                    <p>{{member.member}}</p>
+                  </div>
+                  <div style="width:22%;" class="space">
+                  </div>
+                  <div class="ageinput" [ngClass]="{ danger : member.ageerror }">
+                    <ion-select placeholder="Age" interface="popover" (ionChange)="setAge($event,member.id)">
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="1">Less than 1
+                        Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="2">2 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="3">3 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType!=='multiIndividual' " value="4">4 Year</ion-select-option>
+                      <ion-select-option value="5">5 Year</ion-select-option>
+                      <ion-select-option value="6">6 Year</ion-select-option>
+                      <ion-select-option value="7">7 Year</ion-select-option>
+                      <ion-select-option value="8">8 Year</ion-select-option>
+                      <ion-select-option value="9">9 Year</ion-select-option>
+                      <ion-select-option value="10">10 Year</ion-select-option>
+                      <ion-select-option value="11">11 Year</ion-select-option>
+                      <ion-select-option value="12">12 Year</ion-select-option>
+                      <ion-select-option value="13">13 Year</ion-select-option>
+                      <ion-select-option value="14">14 Year</ion-select-option>
+                      <ion-select-option value="15">15 Year</ion-select-option>
+                      <ion-select-option value="16">16 Year</ion-select-option>
+                      <ion-select-option value="17">17 Year</ion-select-option>
+                      <ion-select-option value="18">18 Year</ion-select-option>
+                      <ion-select-option value="19">19 Year</ion-select-option>
+                      <ion-select-option value="20">20 Year</ion-select-option>
+                      <ion-select-option value="21">21 Year</ion-select-option>
+                      <ion-select-option value="22">22 Year</ion-select-option>
+                      <ion-select-option value="23">23 Year</ion-select-option>
+                      <ion-select-option value="24">24 Year</ion-select-option>
+                      <ion-select-option value="25">25 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="26">26 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="27">27 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="28">28 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="29">29 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="30">30 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="31">31 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="32">32 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="33">33 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="34">34 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="35">35 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="36">36 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="37">37 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="38">38 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="39">39 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="40">40 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="41">41 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="42">42 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="43">43 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="44">44 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="45">45 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="46">46 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="47">47 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="48">48 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="49">49 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="50">50 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="51">51 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="52">52 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="53">53 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="54">54 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="55">55 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="56">56 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="57">57 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="58">58 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="59">59 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="60">60 Year</ion-select-option>
+
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="61">61 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="62">62 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="63">63 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="64">64 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="65">65 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="66">66 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="67">67 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="68">68 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="69">69 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="70">70 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="71">71 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="72">72 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="73">73 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="74">74 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="75">75 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="76">76 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="77">77 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="78">78 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="79">79 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="80">80 Year</ion-select-option>
+
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="91">91 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="92">92 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="93">93 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="94">94 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="95">95 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="96">96 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="97">97 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="98">98 Year</ion-select-option>
+                      <ion-select-option *ngIf="policyType=='multiIndividual'" value="99">99 Year</ion-select-option>
+
+
+                    </ion-select>
+                  </div>
+                  <div class="toggleself">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Beloaw childrens -->
+              <div *ngIf=" policyType=='multiIndividual'   ">
+
+                <div *ngFor="let member of modelarray">
+                  <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'1px solid rgb(175, 175, 175)' }"
+                    *ngIf="member.member=='Father' || member.member =='Mother'">
+                    <div (click)="preselect(member.id);focusInput(member)" class="avatar"><img src={{member.img}}></div>
+                    <div (click)="preselect(member.id);focusInput(member)" class="membertype">
+                      <p>{{member.member}}</p>
+                    </div>
+                    <div class="gender">
+                      <!-- <ion-select *ngIf="member.member=='Self' " interface="popover" (ionChange)="setGender($event)"
+                        placeholder="Male">
+                        <ion-select-option value="Male">Male</ion-select-option>
+                        <ion-select-option value="Female">Female</ion-select-option>
+                      </ion-select> -->
+                    </div>
+                    <div class="ageinput " [ngClass]="{ danger : member.ageerror }">
+                      <ion-select interface="popover" (ionChange)="setAge($event,member.id)"
+                        placeholder="Age">
+                        <ion-select-option *ngFor="let age of ageArray2"
+                          [value]="age.value">{{age.string}}</ion-select-option>
+                      </ion-select>
+                    </div>
+                    <div class="toggleself">
+                      <button id="load1" *ngIf="!member.selected  " (click)=" selectmember(member.id)"
+                        class="selectbutton">
+                      </button>
+                      <button id="load1" *ngIf="member.selected" (click)="selectmember(member.id);deleteselected=true;"
+                        class="selectbutton">
+                        <span class="shareicon"> <i style="font-size:24px;color:rgb(219, 57, 57)"
+                            class="fa">&#xf014;</i></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngFor="let member of modelarray">
+                  <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'1px solid rgb(175, 175, 175)' }"
+                    *ngIf="member.member=='Brother' || member.member =='Sister' ">
+                    <div (click)="preselect(member.id);focusInput(member)" class="avatar"><img src={{member.img}}></div>
+                    <div (click)="preselect(member.id);focusInput(member)" class="membertype">
+                      <p>{{member.member}}</p>
+                    </div>
+                    <div class="gender">
+                      <!-- <ion-select *ngIf="member.member=='Self' " interface="popover" (ionChange)="setGender($event)"
+                        placeholder="Male">
+                        <ion-select-option value="Male">Male</ion-select-option>
+                        <ion-select-option value="Female">Female</ion-select-option>
+                      </ion-select> -->
+                    </div>
+                    <div class="ageinput " [ngClass]="{ danger : member.ageerror }">
+                      <ion-select interface="popover" (ionChange)="setAge($event,member.id)"
+                        placeholder="Age">
+                        <ion-select-option *ngFor="let age of ageArray"
+                          [value]="age.value">{{age.string}}</ion-select-option>
+                      </ion-select>
+                    </div>
+                    <div class="toggleself">
+                      <button id="load1" *ngIf="!member.selected  " (click)=" selectmember(member.id)"
+                        class="selectbutton">
+                      </button>
+                      <button id="load1" *ngIf="member.selected" (click)="selectmember(member.id);deleteselected=true;"
+                        class="selectbutton">
+                        <span class="shareicon"> <i style="font-size:24px;color:rgb(219, 57, 57)"
+                            class="fa">&#xf014;</i></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngFor="let member of modelarray">
+                  <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'1px solid rgb(175, 175, 175)' }"
+                    *ngIf="member.member=='Father-in-law' || member.member =='Mother-in-law' ">
+                    <div (click)="preselect(member.id);focusInput(member)" class="avatar"><img src={{member.img}}></div>
+                    <div (click)="preselect(member.id);focusInput(member)" class="membertype" style="width: 30%;">
+                      <p>{{member.member}}</p>
+                    </div>
+                    <div class="gender">
+                      <!-- <ion-select *ngIf="member.member=='Self' " interface="popover" (ionChange)="setGender($event)"
+                        placeholder="Male">
+                        <ion-select-option value="Male">Male</ion-select-option>
+                        <ion-select-option value="Female">Female</ion-select-option>
+                      </ion-select> -->
+                    </div>
+                    <div class="ageinput " [ngClass]="{ danger : member.ageerror }">
+                      <ion-select interface="popover" (ionChange)="setAge($event,member.id)"
+                        placeholder="Age">
+                        <ion-select-option *ngFor="let age of ageArray2"
+                          [value]="age.value">{{age.string}}</ion-select-option>
+                      </ion-select>
+                    </div>
+                    <div class="toggleself">
+                      <button id="load1" *ngIf="!member.selected  " (click)=" selectmember(member.id)"
+                        class="selectbutton">
+                      </button>
+                      <button id="load1" *ngIf="member.selected" (click)="selectmember(member.id);deleteselected=true;"
+                        class="selectbutton">
+                        <span class="shareicon"> <i style="font-size:24px;color:rgb(219, 57, 57)"
+                            class="fa">&#xf014;</i></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+
+                <!-- show more  -->
+                <div style="display: flex;justify-content: right;padding: 0px 40px 0px 40px;">
+                  <button  *ngIf="!showmore"  (click)="showmore=true" style="height: 35px;width: 100px;border: none;font-size: 14px;color: red;" >show more </button>
+                  <button *ngIf="showmore"  (click)="showmore=false" style="height: 35px;width: 100px;border: none;font-size: 14px;color: red;" >show less  </button>
+
+                </div>
+
+                <div *ngIf="showmore">
+                  <div *ngFor="let member of modelarray">
+                    <div class="member" [ngStyle]="{'border': (member.selected || member.preselected) ?  '2px solid rgb(205, 45, 45)':'1px solid rgb(175, 175, 175)' }"
+                      *ngIf="member.member=='Grandfather' || member.member =='Grandmother' || member.member =='Niece'|| member.member =='Nephew'|| member.member =='Grandson'|| member.member =='Granddaughter'|| member.member =='Son-in-law'|| member.member =='Daughter-in-law'|| member.member =='Brother-in-law'|| member.member =='Sister-in-law' ">
+                      <div (click)="preselect(member.id);focusInput(member)" class="avatar"><img src={{member.img}}></div>
+                      <div (click)="preselect(member.id);focusInput(member)" class="membertype" style="width: 30%;">
+                        <p>{{member.member}}</p>
+                      </div>
+                      <div class="gender">
+                        <!-- <ion-select *ngIf="member.member=='Self' " interface="popover" (ionChange)="setGender($event)"
+                          placeholder="Male">
+                          <ion-select-option value="Male">Male</ion-select-option>
+                          <ion-select-option value="Female">Female</ion-select-option>
+                        </ion-select> -->
+                      </div>
+                      <div class="ageinput " [ngClass]="{ danger : member.ageerror }" [hidden]="(member.id==18 || member.id==19 ||member.id==20 ||member.id==21 ||member.id==24 ||member.id==25 )">
+                        <ion-select interface="popover" (ionChange)="setAge($event,member.id)"
+                          placeholder="Age">
+                          <ion-select-option *ngFor="let age of ageArray"
+                            [value]="age.value">{{age.string}}</ion-select-option>
+                        </ion-select>
+                      </div>
+                      <div class="ageinput " [ngClass]="{ danger : member.ageerror }" [hidden]="!(member.id==18 || member.id==19 ||member.id==20 ||member.id==21 ||member.id==24 ||member.id==25 )">
+                        <ion-select interface="popover" (ionChange)="setAge($event,member.id)"
+                          placeholder="Age">
+                          <ion-select-option *ngFor="let age of ageArray3"
+                            [value]="age.value">{{age.string}}</ion-select-option>
+                        </ion-select>
+                      </div>
+
+
+                      <div class="toggleself">
+                        <button id="load1" *ngIf="!member.selected  " (click)=" selectmember(member.id)"
+                          class="selectbutton">
+                        </button>
+                        <button id="load1" *ngIf="member.selected" (click)="selectmember(member.id);deleteselected=true;"
+                          class="selectbutton">
+                          <span class="shareicon"> <i style="font-size:24px;color:rgb(219, 57, 57)"
+                              class="fa">&#xf014;</i></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+  
+                </div>
+
+
+
+              </div>
+            </div>
+            <br>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="suminsured">
+        <div class="select2">
+          <span>Select Sum Insured</span>
+        </div>
+
+        <div class="selectsum" *ngIf="policyType=='familyFloater' ">
+          <p class="para">Sum Insured </p>
+          <ion-select label="Sum Insured :" interface="popover" (ionChange)="setSI($event,'sum')"
+            placeholder="{{sumtoshowfloater}}">
+            <ion-select-option *ngIf="plancode!==3" value="sI_500000">5 Lacs</ion-select-option>
+            <ion-select-option *ngIf="plancode!==3" value="sI_600000">6 Lacs</ion-select-option>
+            <ion-select-option *ngIf="plancode!==3" value="sI_700000">7 Lacs</ion-select-option>
+            <ion-select-option *ngIf="plancode!==3" value="sI_800000">8 Lacs</ion-select-option>
+            <ion-select-option *ngIf="plancode!==3" value="sI_900000">9 Lacs</ion-select-option>
+            <ion-select-option value="sI_1000000">10 Lacs</ion-select-option>
+            <ion-select-option value="sI_1500000">15 Lacs</ion-select-option>
+            <ion-select-option value="sI_2000000">20 Lacs</ion-select-option>
+            <ion-select-option value="sI_2500000">25 Lacs</ion-select-option>
+            <ion-select-option value="sI_3000000">30 Lacs</ion-select-option>
+            <ion-select-option value="sI_4000000">40 Lacs</ion-select-option>
+            <ion-select-option value="sI_5000000">50 Lacs</ion-select-option>
+            <!-- <ion-select-option value="sI_7500000">75 Lacs</ion-select-option> -->
+            <ion-select-option value="sI_10000000">1 Cr</ion-select-option>
+            <ion-select-option *ngIf="plancode!==1" value="sI_20000000">2 Cr</ion-select-option>
+          </ion-select>
+        </div>
+
+        <div *ngFor=" let member of modelarray">
+          <div class="selectsum" *ngIf="member.selected && policyType=='multiIndividual'   ">
+            <p class="para">{{member.member}} </p>
+            <ion-select interface="popover" (ionChange)="setSI($event,member.id)"
+              placeholder="{{member.suminlakhs}}">
+              <div slot="label">{{member.member}}</div>
+              <ion-select-option *ngIf="plancode!==3" value="sI_500000">5 Lacs</ion-select-option>
+              <ion-select-option *ngIf="plancode!==3" value="sI_600000">6 Lacs</ion-select-option>
+              <ion-select-option *ngIf="plancode!==3" value="sI_700000">7 Lacs</ion-select-option>
+              <ion-select-option *ngIf="plancode!==3" value="sI_800000">8 Lacs</ion-select-option>
+              <ion-select-option *ngIf="plancode!==3" value="sI_900000">9 Lacs</ion-select-option>
+              <ion-select-option value="sI_1000000">10 Lacs</ion-select-option>
+              <ion-select-option value="sI_1500000">15 Lacs</ion-select-option>
+              <ion-select-option value="sI_2000000">20 Lacs</ion-select-option>
+              <ion-select-option value="sI_2500000">25 Lacs</ion-select-option>
+              <ion-select-option value="sI_3000000">30 Lacs</ion-select-option>
+              <ion-select-option value="sI_4000000">40 Lacs</ion-select-option>
+              <ion-select-option value="sI_5000000">50 Lacs</ion-select-option>
+              <ion-select-option value="sI_10000000">1 Cr</ion-select-option>
+              <ion-select-option value="sI_15000000">1.5 Cr</ion-select-option>
+              <ion-select-option *ngIf="plancode!==1" value="sI_20000000">2 Cr</ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+        <br>
+      </div>
+    </div>
+
+
+    <!-- Deisease Page -->
+    <div class="dieseasepage"  [hidden]="!(dieseasepage && !memberspage && !coverspage)">
+
+      <div class="questions">
+        <span class="heading2">Health Questionnaire</span><br>
+        <div *ngIf="policyType=='familyFloater' " class="errorrow">
+          <p class="note">If any member have chronic condition then policytype will be converted into Multi Individual.
+          </p>
+        </div>
+
+        <div class="space"></div>
+        <span *ngIF="policyType=='multiIndividual' " class="note">Has any of the members to be insured diagonosed with
+          or undergoing medical treatment for any
+          of
+          the below ?</span>
+
+        <div class="question">
+          <span class="disease"> High blood pressure (Hypertension)</span><br>
+
+          <div *ngFor="let member of modelarray">
+            <div class="row" *ngIf="member.selected">
+              <img class="img" src="{{member.img}}">
+              <span class="text">{{member.member}}</span>
+              <button class="yesbutton" (click)="member.pE002=1;inccounter(member.id,'PE002'); "
+                [ngClass]="{ danger : member.pE002 == 1 }">Yes</button>
+              <button class="nobutton" (click)="member.pE002=0;deccounter(member.id,'PE002');"
+                [ngClass]="{ danger : member.pE002 == 0 }">No</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="disease">Diabetes</span><br>
+          <div *ngFor="let member of modelarray">
+
+            <div class="row" *ngIf="member.selected">
+              <img class="img" src="{{member.img}}">
+              <span class="text">{{member.member}}</span>
+              <button class="yesbutton" (click)="member.pE003=1;inccounter(member.id,'PE003');calDieseasePremium()"
+                [ngClass]="{ danger : member.pE003 == 1 }">Yes</button>
+              <button class="nobutton" (click)="member.pE003=0;deccounter(member.id,'PE003');calDieseasePremium();"
+                [ngClass]="{ danger : member.pE003 == 0 }">No</button>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="disease">Asthma/chronic POD</span><br>
+          <div *ngFor="let member of modelarray">
+            <div class="row" *ngIf="member.selected">
+              <img class="img" src="{{member.img}}">
+              <span class="text">{{member.member}}</span>
+              <button class="yesbutton" (click)="member.pE009=1;inccounter(member.id,'PE009');calDieseasePremium()"
+                [ngClass]="{ danger : member.pE009 == 1 }">Yes</button>
+              <button class="nobutton" (click)="member.pE009=0;deccounter(member.id,'PE009');calDieseasePremium(); "
+                [ngClass]="{ danger : member.pE009 == 0 }">No</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="disease">High Cholesterol</span><br>
+          <div *ngFor="let member of modelarray">
+            <div class="row" *ngIf="member.selected">
+              <img class="img" src="{{member.img}}">
+              <span class="text">{{member.member}}</span>
+              <button class="yesbutton" (click)="member.pE010=1;inccounter(member.id,'PE010');calDieseasePremium()"
+                [ngClass]="{ danger : member.pE010 == 1 }">Yes</button>
+              <button class="nobutton" (click)="member.pE010=0;deccounter(member.id,'PE009');calDieseasePremium();"
+                [ngClass]="{ danger : member.pE010 == 0 }">No</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- Covers Page   "!memberspage && !dieseasepage && coverspage"-->
+    <div class="coverspage"  [hidden]="!(!memberspage && !dieseasepage && coverspage)">
+
+      <div class="select">
+        <span>Optional Coverages</span>
+      </div>
+      <br>
+
+
+      <!-- ABHI Protect -->
+      <div class="card4" (click)="iterate(1)" *ngIf="plancode==2"
+        [ngStyle]="{'border' : coverArray[1].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/cover.png">
+          <span class="covertitle">{{coverArray[1].name}}</span><br>
+          <div class="selectedicon">
+            <button id="load1" class="removebuttondisabled"
+              *ngIf="coverArray[1].selected && isAbhimandatory">Remove</button>
+
+            <button id="load1" class="removebutton" *ngIf="coverArray[1].selected && !isAbhimandatory"
+              (click)="coverArray[1].selected=false;removeAbhiProtect()">Remove</button>
+            <button id="load1" class="addbutton" *ngIf="!coverArray[1].selected"
+              (click)="coverArray[1].selected=true;selectAbhiProtect()">Add + </button>
+          </div>
+        </div>
+
+        <div class="covermembers" [hidden]="!(coverArray[1].selected && coverArray[1].iterate)  || policyType=='familyFloater' ">
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" *ngIf="member.selected">
+              <p class="para">{{member.member}}&nbsp;&nbsp;
+              </p>
+              <div class="toggleself">
+              </div>
+              <br>
+              <div class="toggleself2" style="width: 14%;">
+                
+                <button id="load1" *ngIf="!member.abhiprotect" (click)="member.abhiprotect=true;selectAbhiProtect()"
+                  class="selectbutton"><img src="assets/icons/add.png"></button>
+                <button id="load1" *ngIf="member.abhiprotect && (!isAbhimandatory || member.id!=='0')"
+                  class="selectbutton" style="max-width: 70%;"
+                  (click)="member.abhiprotect=false;selectAbhiProtect()"><img src="assets/images/right.png"></button>
+                <button id="load1" *ngIf="member.abhiprotect && member.id=='0' && isAbhimandatory " class="selectbutton"
+                  style="max-width: 70%;"><img src="assets/images/right.png"></button>
+
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <br>
+
+      </div>
+
+      <!-- personal accident -->
+
+      <div class="card4" (click)="iterate(2)" [ngStyle]="{'border' : coverArray[2].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/cover.png">
+
+          <span class="covertitle">{{coverArray[2].name}}</span>
+          <div class="selectedicon">
+            <button class="addbutton" *ngIf="!coverArray[2].selected"
+              (click)="coverArray[2].selected=true;selectPA()">Add +
+            </button>
+            <button id="load1" class="removebuttondisabled"
+              *ngIf=" coverArray[2].selected && !(plancode!==3 && zonefactor==1 ) ">Remove</button>
+
+
+            <button class="removebutton" *ngIf="coverArray[2].selected &&  plancode!==3 && zonefactor==1"
+              (click)="coverArray[2].selected=false;removePersonalAccident()">Remove</button>
+          </div>
+        </div>
+
+        <div class="covermembers" [hidden]="!(coverArray[2].selected && coverArray[2].iterate)">
+
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" *ngIf="member.selected ">
+              <div style="width: 80%;">
+                <div class="flex">
+                  <p class="para">{{member.member}} </p>
+                  <ion-select class="pasum" interface="popover"
+                    (ionChange)="setSIPersonalAccident($event, member.id)" placeholder="{{member.pASIInLakhs}}">
+                    <div slot="label"> {{member.member}} Sum Insured :</div>
+                    <ion-select-option *ngIf="plancode!==3 && member.id!=='0' " value="500000">5
+                      Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode!==3 && !member.iskid" value="1000000">10 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode!==3 && !member.iskid" value="1500000">15 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode!==3 && !member.iskid" value="2000000">20 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode!==3 && !member.iskid" value="3000000">30 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode==3 && member.iskid" value="1000000">10 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode==3 && !member.iskid && member.earningMember=='No' "
+                      value="3000000">30 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode==3 && !member.iskid && member.earningMember=='Yes' "
+                      value="5000000">50 Lacs</ion-select-option>
+                    <ion-select-option *ngIf="plancode==3  && !member.iskid && member.earningMember=='Yes' "
+                      value="10000000">1 Cr</ion-select-option>
+                  </ion-select>
+                </div>
+
+                <div class="flex2" *ngIf="plancode==3 && !member.iskid">
+                  <p class="para">{{member.member}} Earning:</p>
+
+
+                  <ion-select class="pasum" *ngIf="plancode==3 && !member.iskid" 
+                    interface="popover" (ionChange)="setEarningPersonalAccident($event, member.id)"
+                    placeholder="{{member.earningMember}}">
+                    <div slot="label"> {{member.member}} Earning:</div>
+                    <ion-select-option value="Yes">Yes</ion-select-option>
+                    <ion-select-option value="No">No</ion-select-option>
+                  </ion-select>
+                </div>
+
+                <div class="flex2">
+                  <p class="para">Risk Factor</p>
+                  <ion-select  class="coversum" style="width: 45%;" label="Risk Factor :" interface="popover"
+                    (ionChange)="setRFPersonalAccident($event, member)" placeholder="select">
+                    <ion-select-option *ngFor="let risk  of RiskArray" [value]="risk.ID">{{risk.Nature_Of_Duty}}</ion-select-option>  
+                  </ion-select>
+                </div>
+              </div>
+              &nbsp;&nbsp;
+              <div class="toggleself2" *ngIf=" plancode==3 && policyType=='multiIndividual' "
+                style="width: 10%;height: 50px;">
+                <button style="max-width: 70%;" id="load1" *ngIf="member.personalaccident && coverArray[2].selected"
+                  class="selectbutton"><img src="assets/images/right.png"></button>
+              </div>
+
+              <div class="toggleself2" *ngIf="policyType!=='multiIndividual' && plancode==3"
+                style="width: 14%;height: 50px;">
+                <button id="load1" *ngIf="!member.personalaccident && coverArray[2].selected"
+                  (click)="member.personalaccident=true;findSI(0)" class="selectbutton"><img
+                    src="assets/icons/add.png"></button>
+                <button id="load1" *ngIf="member.personalaccident && coverArray[2].selected  && zonefactor==1 "
+                  class="selectbutton" style="max-width: 70%;"
+                  (click)="member.personalaccident=false;findSI(0)"><img
+                    src="assets/images/right.png"></button>
+                <button id="load1"
+                  *ngIf="member.personalaccident && coverArray[2].selected && zonefactor!==1 && member.id=='0' "
+                  class="selectbutton" style="max-width: 70%;"><img src="assets/images/right.png"></button>
+                <button id="load1"
+                  *ngIf="member.personalaccident && coverArray[2].selected && zonefactor!==1 && member.id!=='0' "
+                  class="selectbutton" style="max-width: 70%;"
+                  (click)="member.personalaccident=false;findSI(0)"><img
+                    src="assets/images/right.png"></button>
+              </div>
+
+              <div class="toggleself2" *ngIf=" plancode!==3" style="width: 14%;height: 50px;">
+                <button id="load1" *ngIf="!member.personalaccident && coverArray[2].selected"
+                  (click)="member.personalaccident=true;findSI(0)" class="selectbutton"><img
+                    src="assets/icons/add.png"></button>
+
+                <button id="load1" *ngIf="member.personalaccident && coverArray[2].selected && zonefactor==1 "
+                  class="selectbutton" style="max-width: 70%;"
+                  (click)="member.personalaccident=false;findSI(0)"><img
+                    src="assets/images/right.png"></button>
+
+                <button id="load1"
+                  *ngIf="member.personalaccident && coverArray[2].selected && zonefactor!==1 && member.id=='0' "
+                  class="selectbutton" style="max-width: 70%;"><img src="assets/images/right.png"></button>
+
+                <button id="load1"
+                  *ngIf="member.personalaccident && coverArray[2].selected && zonefactor!==1 && member.id!=='0'"
+                  class="selectbutton" style="max-width: 70%;"
+                  (click)="member.personalaccident=false;findSI(0)">
+                  <img src="assets/images/right.png"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+
+      <!--critical illnes  -->
+
+      <div class="card4" (click)="iterate(3)" [ngStyle]="{'background-color' : coverArray[3].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/cover.png">
+
+          <span class="covertitle">{{coverArray[3].name}}</span><br>
+          <div class="selectedicon">
+            <button id="load1" class="removebuttondisabled"
+            *ngIf=" plancode==3">Remove</button>
+
+            <button class="addbutton" *ngIf="!coverArray[3].selected"
+              (click)="coverArray[3].selected=true;selectCriticalIllness()">Add + </button>
+            <button class="removebutton" *ngIf="coverArray[3].selected  && plancode!==3"
+              (click)="coverArray[3].selected=false;removeCriticalIllness()">Remove</button>
+          </div>
+        </div>
+
+        <div class="covermembers" [hidden]="!(coverArray[3].selected && coverArray[3].iterate)">
+          <div *ngFor="let member of modelarray">
+
+
+            <div class="membersum" *ngIf="member.selected  && member.age>=18 ">
+              <div class="flex2" style="width: 70%;">
+                <p class="para"> {{member.member}} </p>
+                <ion-select class="coversum" interface="popover"
+                  (ionChange)="setSICriticalIllness($event, member.id)" placeholder="20 Lacs">
+                  <div slot="label">Sum Insured {{member.member}} </div>
+                  <ion-select-option *ngIf="plancode!==3" value="300000">3 Lacs</ion-select-option>
+                  <ion-select-option value="500000">5 Lacs</ion-select-option>
+                  <ion-select-option value="1000000">10 Lacs</ion-select-option>
+                  <ion-select-option value="1500000">15 Lacs</ion-select-option>
+                  <ion-select-option value="2000000">20 Lacs</ion-select-option>
+                  <ion-select-option *ngIf="plancode==3" value="2500000">25 Lacs</ion-select-option>
+
+                </ion-select>
+              </div>
+              <div class="toggleself2">
+                <button id="load3" *ngIf="!member.criticalillness && coverArray[3].selected "
+                  (click)="member.criticalillness=true;findSI(0)" class="selectbutton"><img
+                    src="assets/icons/add.png"></button>
+                <button id="load3" (click)="member.criticalillness=false;findSI(0); " *ngIf="member.criticalillness && coverArray[3].selected " class="selectbutton"
+                   style="max-width: 70%;"><img
+                      src="assets/images/right.png"></button>
+  
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--international coverage  -->
+
+      <div class="card4" (click)="iterate(4)" [ngStyle]="{'border' : coverArray[4].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/cover.png">
+
+          <span class="covertitle">{{coverArray[4].name}}</span><br>
+          <div class="selectedicon">
+            <button id="load1" class="removebuttondisabled"
+            *ngIf=" plancode==3">Remove</button>
+
+            <button class="removebutton" *ngIf="coverArray[4].selected && plancode!==3"
+              (click)="coverArray[4].selected=false;removeInternationalCoverage()">Remove</button>
+            <button class="addbutton" *ngIf="!coverArray[4].selected"
+              (click)="coverArray[4].selected=true;iterate(4)">Add +
+            </button>
+          </div>
+        </div>
+
+        <div class="covermembers" [hidden]="!(coverArray[4].selected && coverArray[4].iterate)">
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" *ngIf="member.selected && (plancode==3 || member.sumtoshow>=1000000 )">
+              <div class="flex2" style="width: 80%;">
+                <p class="para"> {{member.member}} </p>
+                <ion-select class="coversum" interface="popover"
+                  (ionChange)="setSIInternationalCoverage($event, member.id)" placeholder="300 Lacs">
+                  <div slot="label">Sum Insured {{member.member}} </div>
+                  <ion-select-option  value="30000000">300
+                    Lacs</ion-select-option>
+                  <ion-select-option  value="60000000">600
+                    Lacs</ion-select-option>
+                </ion-select>
+              </div>
+              <div class="toggleself2">
+                <button id="load3" *ngIf="!member.internationalcoverage && coverArray[4].selected"
+                  (click)="member.internationalcoverage=true;findSI(0)"
+                  class="selectbutton"><img src="assets/icons/add.png"></button>
+
+                <button id="load3" *ngIf="member.internationalcoverage && coverArray[4].selected && plancode!==3 " class="selectbutton"
+                  style="max-width: 70%;"
+                  (click)="member.internationalcoverage=false;findSI(0)"><img
+                    src="assets/images/right.png"></button>
+
+                    <button id="load3" *ngIf="member.internationalcoverage && coverArray[4].selected && plancode==3 " class="selectbutton"
+                    style="max-width: 70%;"
+                    ><img
+                      src="assets/images/right.png"></button>
+  
+              </div>
+            </div>
+          </div>
+        </div>      </div>
+
+      <!--hospital cash -->
+
+      <div class="card4" (click)="iterate(5)" *ngIf="plancode!==3"
+        [ngStyle]="{'border' : coverArray[5].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/cover.png">
+
+          <span class="covertitle">{{coverArray[5].name}}</span><br>
+          <div class="selectedicon">
+            <button class="removebutton" *ngIf="coverArray[5].selected"
+              (click)="coverArray[5].selected=false;removeHospitalCash()">Remove</button>
+            <button class="addbutton" *ngIf="!coverArray[5].selected"
+              (click)="coverArray[5].selected=true;findSI(0)">Add + </button>
+          </div>
+        </div>
+
+        <div class="covermembers" [hidden]="!(coverArray[5].selected && coverArray[5].iterate)">
+          <div>
+            <div class="membersum">
+              <div class="flex2" style="width: 80%;">
+                <p class="para"> Cash :</p>
+                <ion-select class="coversum" label="Hospital cash Sum Insured" interface="popover"
+                  (ionChange)="setSIHospitalCash($event)" placeholder="2000">
+                  <ion-select-option value="500">500</ion-select-option>
+                  <ion-select-option value="1000">1000</ion-select-option>
+                  <ion-select-option value="1500">1500 </ion-select-option>
+                  <ion-select-option value="2000">2000 </ion-select-option>
+                  <ion-select-option value="2500">2500 </ion-select-option>
+                  <ion-select-option value="3000">3000</ion-select-option>
+                  <ion-select-option value="3500">3500</ion-select-option>
+                  <ion-select-option value="4000">4000 </ion-select-option>
+                  <ion-select-option value="4500">4500 </ion-select-option>
+                  <ion-select-option value="5000">5000 </ion-select-option>
+                </ion-select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- room type -->
+      <div class="card4" (click)="iterate(0)" [ngStyle]="{'border' : true ? '' : '' }"
+        [hidden]="!((plancode==1 || plancode==2)  && policyType=='multiIndividual')">
+        <div class="covername">
+          <img class="covericon" src="assets/images/cover.png">
+          <span class="covertitle">{{coverArray[0].name}}</span><br>
+          <div class="selectedicon">
+            <button id="load1" class="removebuttondisabled">Remove</button>
+          </div>
+        </div>
+
+        <div class="covermembers">
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" [hidden]="!(member.selected && coverArray[0].iterate) ">
+              <div class="flex2" style="width: 80%;">
+                <p class="para"> {{member.member}} </p>
+                <ion-select  interface="popover"
+                  (ionChange)="setRoomType($event,member)" placeholder="{{member.roomtypestring}}">
+                  <div slot="label">{{member.member}} Room Type :</div>
+
+                  <ion-select-option value="1.1">Any</ion-select-option>
+                  <ion-select-option value="1">Single Ac</ion-select-option>
+                  <ion-select-option value="0.9">Shared</ion-select-option>
+                </ion-select>
+              </div>
+              <div class="toggleself2">
+              </div>
+            </div>
+          </div>
+        </div>
+        <br>
+      </div>
+
+      <!-- Wavier of Copay -->
+      
+      <div class="card4" (click)="iterate(11)" *ngIf="plancode==1"
+      [ngStyle]="{'border' : coverArray[11].selected ? '' : '' }">
+      <div class="covername">
+        <img class="covericon" src="assets/images/cover.png">
+
+        <span class="covertitle">{{coverArray[11].name}}</span><br>
+        <div class="selectedicon">
+          <button class="removebutton" *ngIf="coverArray[11].selected"
+            (click)="coverArray[11].selected=false;removeWaiver()">Remove</button>
+          <button class="addbutton" *ngIf="!coverArray[11].selected"
+            (click)="coverArray[11].selected=true;selectWaiver()">Add + </button>
+        </div>
+      </div>
+
+      <div class="covermembers" [hidden]="!(coverArray[11].selected && coverArray[11].iterate && policyType=='multiIndividual')">
+        <div *ngFor="let member of modelarray">
+          <div class="membersum" *ngIf="member.selected">
+            <p class="para">{{member.member}}&nbsp;&nbsp;
+            </p>
+            <div class="toggleself">
+            </div>
+            <br>
+
+            <div class="toggleself2" style="width: 14%;">
+              <button id="load1" *ngIf="!member.waiver" (click)="member.waiver=true;selectWaiver()"
+                class="selectbutton"><img src="assets/icons/add.png"></button>
+              <button id="load1" *ngIf="member.waiver"
+                class="selectbutton" style="max-width: 70%;"
+                (click)="member.waiver=false;selectWaiver()"><img src="assets/images/right.png"></button>
+
+            </div>
+
+          </div>
+        </div>
+        </div>
+
+      
+    </div>
+
+    <!-- OPD -->
+    
+     <div class="card4" (click)="iterate(12)"  
+    [ngStyle]="{'border' : coverArray[12].selected ? '' : '' }">
+    <div class="covername">
+      <img class="covericon" src="assets/images/cover.png">
+
+      <span class="covertitle">{{coverArray[12].name}}</span><br>
+      <div class="selectedicon">
+        <button class="removebutton" *ngIf="coverArray[12].selected"
+          (click)="coverArray[12].selected=false;removeopd()">Remove</button>
+        <button class="addbutton" *ngIf="!coverArray[12].selected"
+          (click)="coverArray[12].selected=true;selectopd()">Add + </button>
+      </div>
+    </div>
+
+    <div class="covermembers" [hidden]="!(coverArray[12].selected && coverArray[12].iterate && policyType=='multiIndividual') ">
+      <div *ngFor="let member of modelarray">
+        <div class="membersum" *ngIf="member.selected">
+          <div class="flex2" style="width: 80%;">
+            <p class="para"> {{member.member}} </p>
+            <ion-select class="coversum" label=" Sum" interface="popover"
+              (ionChange)="setSIopd($event,member.id)" placeholder="15000">
+              <ion-select-option value="15000">15000</ion-select-option>
+              <ion-select-option value="16000">16000</ion-select-option>
+              <ion-select-option value="17000">17000 </ion-select-option>
+              <ion-select-option value="18000">18000 </ion-select-option>
+              <ion-select-option value="19000">19000 </ion-select-option>
+              <ion-select-option value="20000">20000</ion-select-option>
+
+              <ion-select-option value="21000">21000</ion-select-option>
+              <ion-select-option value="22000">22000</ion-select-option>
+              <ion-select-option value="23000">23000 </ion-select-option>
+              <ion-select-option value="24000">24000 </ion-select-option>
+              <ion-select-option value="25000">25000</ion-select-option>
+
+              <ion-select-option value="26000">26000</ion-select-option>
+              <ion-select-option value="27000">27000</ion-select-option>
+              <ion-select-option value="28000">28000 </ion-select-option>
+              <ion-select-option value="29000">29000 </ion-select-option>
+              <ion-select-option value="30000">30000 </ion-select-option>
+
+            </ion-select>
+          </div>
+          <div class="toggleself2">
+            <button id="load3" *ngIf="!member.opd && coverArray[12].selected"
+              (click)="member.opd=true;selectMemberopd()"
+              class="selectbutton"><img src="assets/icons/add.png"></button>
+            <button id="load3" *ngIf="member.opd && coverArray[12].selected" class="selectbutton"
+              style="max-width: 70%;"
+              (click)="member.opd=false;selectMemberopd()"><img
+                src="assets/images/right.png"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="covermembers" [hidden]="!(coverArray[12].selected && coverArray[12].iterate) && !(policyType=='multiIndividual') ">
+      <div >
+        <div class="membersum" [hidden]="(policyType=='multiIndividual')" >
+          <div class="flex2" style="width: 80%;">
+            <p class="para"> sum :</p>
+            <ion-select class="coversum" label=" Sum" interface="popover"
+              (ionChange)="setSIopd($event,0)" placeholder="15000">
+              <ion-select-option value="15000">15000</ion-select-option>
+              <ion-select-option value="16000">16000</ion-select-option>
+              <ion-select-option value="17000">17000 </ion-select-option>
+              <ion-select-option value="18000">18000 </ion-select-option>
+              <ion-select-option value="19000">19000 </ion-select-option>
+              <ion-select-option value="20000">20000</ion-select-option>
+
+              <ion-select-option value="21000">21000</ion-select-option>
+              <ion-select-option value="22000">22000</ion-select-option>
+              <ion-select-option value="23000">23000 </ion-select-option>
+              <ion-select-option value="24000">24000 </ion-select-option>
+              <ion-select-option value="25000">25000</ion-select-option>
+
+              <ion-select-option value="26000">26000</ion-select-option>
+              <ion-select-option value="27000">27000</ion-select-option>
+              <ion-select-option value="28000">28000 </ion-select-option>
+              <ion-select-option value="29000">29000 </ion-select-option>
+              <ion-select-option value="30000">30000 </ion-select-option>
+
+            </ion-select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+</div>  
+
+  <!--  -->
+
+      <div class="select">
+        <span>Health Add-Ons</span>
+      </div>
+      <br>
+
+      <!--Future Secure  -->
+
+      <div class="card4" (click)="iterate(7)" [ngStyle]="{'border' : coverArray[7].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/healthaddon.png">
+
+          <span class="covertitle">{{coverArray[7].name}}</span><br>
+          <div class="selectedicon">
+            <button class="removebutton" *ngIf="coverArray[7].selected"
+              (click)="coverArray[7].selected=false;removeFutureSecure()">Remove</button>
+            <button class="addbutton" *ngIf="!coverArray[7].selected"
+              (click)="coverArray[7].selected=true;selectFutureSecure()">Add + </button>
+          </div>
+        </div>
+
+        <div class="covermembers"
+        [hidden]="!(coverArray[7].selected && policyType==='multiIndividual' && coverArray[7].iterate) ">
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" *ngIf="member.selected">
+              <span style="height:35px;font-size: 12px;">{{member.member}}</span>
+
+              <div class="toggleself2">
+                <button *ngIf="!member.futuresecure && coverArray[7].selected"
+                  (click)="member.futuresecure=true;selectMemberFutureSecure(member.id)" class="selectbutton"><img
+                    src="assets/icons/add.png"></button>
+                <button *ngIf="member.futuresecure && coverArray[7].selected" class="selectbutton"
+                  style="max-width: 70%;" (click)="member.futuresecure=false;selectMemberFutureSecure(member.id)"><img
+                    src="assets/images/right.png"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--Cancer Hospitalization  -->
+
+      <div class="card4" (click)="iterate(8)" *ngIf="plancode!==3 "
+        [ngStyle]="{'border' : coverArray[8].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/healthaddon.png">
+          <span class="covertitle">{{coverArray[8].name}}</span><br>
+          <div class="selectedicon">
+            <button id="load1" class="removebuttondisabled" *ngIf=" this.coverArray[8].selected && isCHBmandatory">Remove</button>
+            <button class="removebutton" *ngIf="coverArray[8].selected  && !isCHBmandatory"
+              (click)="coverArray[8].selected=false;removeCancerHospitalization()">Remove</button>
+            <button class="addbutton" *ngIf="!coverArray[8].selected"
+              (click)="coverArray[8].selected=true;selectCancerHospitalization()" src="assets/icons/add.png">Add +
+            </button>
+
+
+            <!-- <button id="load1" class="removebuttondisabled"
+              *ngIf="coverArray[1].selected && isAbhimandatory">Remove</button>
+
+            <button id="load1" class="removebutton" *ngIf="coverArray[1].selected && !isAbhimandatory"
+              (click)="coverArray[1].selected=false;removeAbhiProtect()">Remove</button>
+            <button id="load1" class="addbutton" *ngIf="!coverArray[1].selected"
+              (click)="coverArray[1].selected=true;selectAbhiProtect()">Add + </button> -->
+
+
+          </div>
+        </div>
+
+        <div class="covermembers"
+        [hidden]="!(coverArray[8].selected && policyType==='multiIndividual' && coverArray[8].iterate )">
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" *ngIf="member.selected">
+              <p>{{member.member}}</p>
+              <div class="toggleself2">
+                <button *ngIf="!member.cancerhospitalization && coverArray[8].selected"
+                  (click)="member.cancerhospitalization=true;selectMemberCancerHospitalization(member.id)"
+                  class="selectbutton"><img src="assets/icons/add.png"></button>
+                <button style="max-width: 70%;"
+                  *ngIf="member.cancerhospitalization && coverArray[8].selected && (!isCHBmandatory || member.id!=='0') "
+                  class="selectbutton"
+                  (click)="member.cancerhospitalization=false;selectMemberCancerHospitalization(member.id)"><img
+                    src="assets/images/right.png"></button>
+                <button style="max-width: 70%;"
+                  *ngIf="member.cancerhospitalization && coverArray[8].selected && isCHBmandatory && member.id=='0' "
+                  class="selectbutton"><img src="assets/images/right.png"></button>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <!--vaccine cover  -->
+
+      <div class="card4" (click)="iterate(9)" [ngStyle]="{'border' : coverArray[9].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/healthaddon.png">
+
+          <span class="covertitle">{{coverArray[9].name}}</span><br>
+          <div class="selectedicon">
+            <button class="removebutton" *ngIf="coverArray[9].selected"
+              (click)="coverArray[9].selected=false;removeVaccineCover()">Remove</button>
+            <button class="addbutton" *ngIf="!coverArray[9].selected"
+              (click)="coverArray[9].selected=true;selectVaccineCover()">Add + </button>
+          </div>
+        </div>
+
+        <div class="covermembers" [hidden]="!(coverArray[9].selected && coverArray[9].iterate)">
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" *ngIf="member.selected">
+              <div class="flex2" style="width: 80%;">
+                <p class="para"> {{member.member}} </p>
+                <ion-select class="coversum"  interface="popover"
+                  (ionChange)="setSIVaccineCover($event, member.id)" placeholder="1000">
+                  <div slot="label">{{member.member}} </div>
+
+                  <ion-select-option value="500">500</ion-select-option>
+                  <ion-select-option value="750">750 </ion-select-option>
+                  <ion-select-option value="1000">1000 </ion-select-option>
+
+                </ion-select>
+              </div>
+              <div class="toggleself2">
+                <button *ngIf="!member.vaccinecover && coverArray[9].selected"
+                  (click)="member.vaccinecover=true;selectMemberVaccineCover(member.id)" class="selectbutton"><img
+                    src="assets/icons/add.png"></button>
+                <button *ngIf="member.vaccinecover && coverArray[9].selected" class="selectbutton"
+                  style="max-width: 70%;" (click)="member.vaccinecover=false;selectMemberVaccineCover(member.id)"><img
+                    src="assets/images/right.png"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!--tele opd  -->
+
+      <div class="card4" (click)="iterate(10)" [ngStyle]="{'border' : coverArray[10].selected ? '' : '' }">
+        <div class="covername">
+          <img class="covericon" src="assets/images/healthaddon.png">
+
+          <span class="covertitle">{{coverArray[10].name}}</span><br>
+          <div class="selectedicon">
+            <button class="removebutton"  *ngIf="coverArray[10].selected"
+              (click)="coverArray[10].selected=false;removeTeleOpd()">Remove</button>
+            <button class="addbutton" *ngIf="!coverArray[10].selected"
+              (click)="coverArray[10].selected=true;selectTeleOpd()">Add + </button>
+          </div>
+        </div>
+
+        <div class="covermembers"[hidden]="!(coverArray[10].selected && coverArray[10].iterate)">
+
+          <div *ngFor="let member of modelarray">
+            <div class="membersum" style="min-width: 70%;" *ngIf="member.selected">
+              <div class="flex" style="width: 100%;"  >
+                <p class="para"> {{member.member}} </p>
+
+                <div class="toggleself2" >
+                  <button    *ngIf="!member.teleopd && coverArray[10].selected"
+                    (click)="member.teleopd=true;selectMemberTeleOpd()" class="selectbutton"><img
+                      src="assets/icons/add.png"></button>
+                  <button style="max-width: 70%;" *ngIf="member.teleopd && coverArray[10].selected" class="selectbutton"
+                    (click)="member.teleopd=false;selectMemberTeleOpd()"><img src="assets/images/right.png"></button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  <div class="footer">
+
+    <div>
+      <div class="planname"> <span *ngIf="isPort">Business Type <span class="red">Port</span></span></div>
+      <div class="planname"><span>{{plan}}</span> <span *ngIf="isPlus">Plus</span></div>
+      <span *ngIf="diffrence!==0 " class="diffrence"> <span *ngIf="diffrence>=0">+</span> {{diffrence}}</span>
+      <br>
+      <div class="pricefooter">
+
+        <span class="pricedigits"><i class="fa rupee">&#xf156;</i>
+          {{masterpremium}}<span class="yearfooter">/year</span></span>
+      </div>
+      <div class="cover">
+        <span><span *ngIf="policyType=='familyFloater'  ">Cover: <span class="red">{{sumtoshow}}</span>
+            &nbsp;&nbsp;</span>Tenure: <span class="red">{{tenure}}</span> </span>
+      </div>
+      <div *ngIf="masterpremium!==0" class="toolbar2">
+        <div>
+          <span class="insuring">Insuring</span>&nbsp;&nbsp;<span class="self">{{membersString}}</span>
+        </div>
+        <div>
+        </div>
+      </div>
+    </div>
+    <div class="nextbutton">
+      <button class="next" *ngIf="memberspage" (click)="next()">Next</button>
+      <button class="next" *ngIf="dieseasepage" (click)="nextondieseasepage();calDieseasePremium()">Next</button>
+      <button class="next" *ngIf="coverspage" (click)="nextoncoverspage()">Next</button>
+
+    </div>
+
+  </div>
+  <!-- </div> -->
+</ion-content>

@@ -1,0 +1,224 @@
+$red:rgb(211, 31, 31);
+$lightpink:rgb(249, 211, 219);
+$blue:rgb(226, 227, 237);
+$lightblue:rgb(230, 231, 241);
+$lightblack:rgb(129, 128, 128);
+
+
+
+.filter{
+    display: flex;
+    align-items: center;
+}
+
+.selectcard{
+margin: 20px;
+padding: 5px 20px 5px 20px;
+display: flex;
+justify-content: space-between;
+
+}
+.titlecard{
+font-size: 12px;
+font-weight: 700;
+color:rgb(130, 128, 128)
+}
+.productname{
+    font-size: 14px;
+    font-weight: 700;
+    color:rgb(83, 82, 82);
+    text-align: center;
+    
+}
+.productnameload{
+    font-size: 14px;
+    font-weight: 700;
+    color:rgb(83, 82, 82);
+    text-align: center;
+    
+}
+.groups{
+    // display: flex;
+    // justify-content: space-between;
+}
+
+.explorenav{
+    padding: 10px 30px 10px 30px ;
+}
+.explorebutton{
+    font-size: 13px;
+    font-weight: 700;
+    color:rgb(201, 50, 50);
+    height: 45px;
+    width: 80px;
+    border-radius: 5px;
+    background-color: rgb(252, 242, 242);
+    padding: 5px;
+    
+}
+.viewplanbutton{
+    font-size: 13px;
+    font-weight: 700;
+    color:rgb(201, 50, 50);
+    height: 40px;
+    width: 100%;
+    border-radius: 5px;
+    background-color: rgb(251, 232, 232);
+    text-align: center;
+    // margin-left: 10%;
+    padding: 2% 20% 2% 20%;
+}
+.freshdiv{
+    min-width: 45%;
+    align-items: center;
+}
+
+.selectfresh{
+    margin: 20px;
+    padding: 5px 20px 5px 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.selectfreshgroups{
+    margin: 20px;
+    padding: 22px 20px 5px 20px;
+    // display: flex;
+    justify-content: space-between;
+    height:80px;
+    background-color: rgb(248, 222, 222);
+}
+
+
+
+
+
+.card{
+    margin: 20px 15px 20px 15px ;
+    border: 1px solid rgb(200, 198, 198);
+    border-radius: 5px 5px 5px 5px ;
+    padding: 1px;
+    min-height: 120px;
+}
+.content{
+    padding: 20px 15px 0px 15px ;
+
+}
+.titlebar{
+    display: flex;
+    justify-content: space-between;
+}
+.plantitle{
+    font-weight: 600;
+    font-size: 16px;
+    color: $lightblack;
+}
+.sharebutton{
+    background-color: $lightpink;
+    height: 22px;
+    width: 22px;
+    border-radius: 5px;
+}
+
+.premium{
+margin: 5px 0px 0px 0px;
+}
+.price{
+font-size: 16px;
+font-weight: 600;
+color: rgb(109, 108, 108);
+}
+.year{
+font-weight: 500;
+font-size: 14px;
+}
+.fa.rupee{
+    font-size: 15px;
+}
+.fa.share{
+font-size: 12px;
+color: $red;
+}
+.select{
+    font-size: 14px;
+}
+.features{
+    padding: 10px 0px 20px 0px;
+}
+.feature{
+   font-size: 12px;
+   color: $lightblack; 
+//    border: 1px solid rgb(195, 192, 192);
+   display: inline-block;
+   margin: 4px 0px 0px 0px ;
+   padding: 2px;
+   border-radius: 3px;
+//    background-color: rgb(228, 236, 247);
+}
+.viewall{
+    color: rgb(132, 180, 248);
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.buttons{
+    display: flex;
+    justify-content: space-between;
+    margin : 0px 5px 10px px;
+
+}
+.planbutton{
+font-size: 14px;
+width: 32%;
+height: 34px;
+font-weight: 700;
+color:rgb(241, 80, 80);
+border: 1px solid rgb(238, 116, 116);
+border-radius: 5px;
+}
+.lightbutton{
+border: 1px solid $red;
+border-radius: 4px;
+font-size: 12px;
+color: $red;
+height: 32px;
+width: 45%;
+padding: 10px;
+font-weight: 600;
+}
+.darkbutton{
+    background-color: rgb(233, 92, 92);
+    border-radius: 4px;
+    font-size: 12px;
+    color: white;
+    height: 32px;
+    width: 98%;
+    padding: 10px;  
+    font-weight: 600;
+}
+.darkbuttonplan{
+    background-color: rgb(233, 92, 92);
+    border-radius: 4px;
+    font-size: 12px;
+    color: white;
+    height: 32px;
+    width: 30%;
+    padding: 10px;  
+    font-weight: 600;
+}
+
+.discountnote{
+    height:32px;
+background-color: rgb(249, 236, 211);
+margin: 0px;
+font-size: 11px;
+border-radius: 0px 0px 5px 5px;
+display: flex;
+justify-content: center;
+padding-top: 10px;
+}
+
+.discountspan{
+    font-size: 11px;
+    color: rgb(183, 115, 75);
+}
